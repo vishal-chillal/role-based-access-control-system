@@ -9,6 +9,7 @@
 
 ## Phase 1 – Project Skeleton [ ]
 
+- [x] Create virtual environment (local only)
 - [ ] Create FastAPI app skeleton
 - [ ] Define folder structure (api, services, models, db)
 - [ ] Add Pydantic request/response models
