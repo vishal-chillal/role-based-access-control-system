@@ -11,6 +11,9 @@ from app.models.access_card import AccessCard
 from app.models.user import User
 from app.models.role_door_access import RoleDoorAccess
 from app.core.constants import AccessDecisionReason
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 class AccessControlService:
     """Service to manage access control based on user roles."""
@@ -27,13 +30,16 @@ class AccessControlService:
         Returns:
             tuple[bool, str]: Access granted status and message.
         """
-
+        logger.info("Access check initiated: card_uid=%s, door_id=%s", card_uid, door_id)
+        
         card = db.query(AccessCard).filter(AccessCard.card_uid == card_uid).first()
         if not card:
+            logger.warning("Access denied: invalid or inactive card [%s]", card_uid)
             return False, AccessDecisionReason.INVALID_OR_INACTIVE_CARD
  
         user = db.query(User).filter(User.id == card.user_id).first()
         if not user or not user.status == "active":
+            logger.warning("Access denied: user inactive for card [%s]", card_uid)
             return False, AccessDecisionReason.INACTIVE_USER
 
         role_access = db.query(RoleDoorAccess).filter(
@@ -42,6 +48,8 @@ class AccessControlService:
         ).first()
 
         if not role_access:
+            logger.warning("Access denied: role has no access for role [%s] and door [%s]", user.role_id, door_id)
             return False, AccessDecisionReason.ROLE_HAS_NO_ACCESS
-        
+
+        logger.info("Access granted: card_uid=%s, door_id=%s", card_uid, door_id)
         return True, AccessDecisionReason.ACCESS_GRANTED

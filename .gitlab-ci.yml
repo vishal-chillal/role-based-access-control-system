@@ -23,7 +23,6 @@ unit_tests:
   before_script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install pytest pytest-cov
 
   script:
     - pytest --cov=app --cov-report=xml --cov-report=term --cov-fail-under=80

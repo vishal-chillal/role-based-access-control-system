@@ -24,13 +24,13 @@
 - [x] Create initial migration for v1 schema
 - [x] Seed roles & doors (optional)
 
-## Phase 3 – Core Business Logic [ ]
+## Phase 3 – Core Business Logic [x]
 
-- [ ] Implement role management service
-- [ ] Implement door management service
-- [ ] Implement role–door access service
-- [ ] Implement user management service
-- [ ] Implement access-check logic (core)
+- [x] Implement role management service
+- [x] Implement door management service
+- [x] Implement role–door access service
+- [x] Implement user management service
+- [x] Implement access-check logic (core)
 
 ## Phase 4 – API Implementation [ ]
 
@@ -43,7 +43,7 @@
 
 ## Phase 5 – Testing [ ]
 
-- [ ] Unit tests for access logic
+- [x] Unit tests for access logic
 - [ ] Integration tests for APIs
 - [ ] E2E tests for full access flow
 - [ ] Add pytest-cov coverage reporting
@@ -58,8 +58,8 @@
 
 ## Phase 7 – CI/CD [ ]
 
-- [ ] Setup GitLab CI pipeline
-- [ ] Run tests in pipeline
+- [x] Setup GitLab CI pipeline
+- [x] Run tests in pipeline
 - [ ] Generate coverage report in CI
 - [ ] Build Docker image in CI
 - [ ] (Optional) Auto-deploy on main branch
