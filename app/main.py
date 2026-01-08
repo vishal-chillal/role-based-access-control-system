@@ -6,12 +6,15 @@ core routes and middleware.
 """
 
 from fastapi import FastAPI
+from app.api.routers.access import router as access_router
 
 app = FastAPI(
     title="Office Access Control API",
     version="v1",
     description="Role-Based Access Control system for office doors"
 )
+
+app.include_router(access_router)
 
 @app.get("/health", tags=["health"])
 def health_check():
