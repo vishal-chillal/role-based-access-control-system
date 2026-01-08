@@ -1,0 +1,47 @@
+"""
+Access Control Service Module.
+
+This module provides functionalities to manage access control
+for office doors based on user roles.
+Contains core RBAC logic and access verification methods.
+"""
+
+from sqlalchemy.orm import Session
+from app.models.acces_card import AccessCard
+from app.models.user import User
+from app.models.role_door_access import RoleDoorAccess
+from app.core.constants import AccessDecisionReason
+
+class AccessControlService:
+    """Service to manage access control based on user roles."""
+
+    @staticmethod
+    def check_access(db: Session, card_uid: str, door_id: int) -> tuple[bool, str]:
+        """
+        Check if the access card has permission to access the specified door.
+
+        Args:
+            db (Session): Database session.
+            card_uid (str): UID of the access card.
+            door_id (int): ID of the door to access.
+        Returns:
+            tuple[bool, str]: Access granted status and message.
+        """
+
+        card = db.query(AccessCard).filter(AccessCard.uid == card_uid).first()
+        if not card:
+            return False, AccessDecisionReason.INVALID_OR_INACTIVE_CARD
+ 
+        user = db.query(User).filter(User.id == card.user_id).first()
+        if not user or not user.is_active:
+            return False, AccessDecisionReason.INACTIVE_USER
+
+        role_access = db.query(RoleDoorAccess).filter(
+            RoleDoorAccess.role_id == user.role_id,
+            RoleDoorAccess.door_id == door_id
+        ).first()
+
+        if not role_access:
+            return False, AccessDecisionReason.ROLE_HAS_NO_ACCESS
+        
+        return True, AccessDecisionReason.ACCESS_GRANTED
