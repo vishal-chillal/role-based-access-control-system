@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.db.session import Base
-from app.core.config import settings
+from app.core.config import Settings
 
 
 
@@ -15,6 +15,7 @@ def test_engine():
     """
     Create a new database engine for testing.
     """
+    settings = Settings(_env_file=".env.test")
     engine = create_engine(settings.database_url)
     Base.metadata.create_all(bind=engine)
     yield engine
