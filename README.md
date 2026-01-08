@@ -61,3 +61,11 @@ The system allows administrators to:
 - Demonstrate clean system design
 - Show evolution of access control models
 - Build interview-ready, production-grade REST APIs
+
+## Getting Started
+
+```bash
+./scripts/setup_env.sh
+uvicorn app.main:app --reload
+python -m scripts.seed_data
+```

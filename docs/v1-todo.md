@@ -7,21 +7,22 @@
 - [x] DB schema & access flow
 - [x] API endpoint design
 
-## Phase 1 – Project Skeleton [ ]
+## Phase 1 – Project Skeleton [x]
 
-- [ ] Create FastAPI app skeleton
-- [ ] Define folder structure (api, services, models, db)
-- [ ] Add Pydantic request/response models
-- [ ] Add basic health check endpoint
-- [ ] Add config management (env variables)
+- [x] Create virtual environment (local only)
+- [x] Create FastAPI app skeleton
+- [x] Define folder structure (api, services, models, db)
+- [x] Add Pydantic request/response models
+- [x] Add basic health check endpoint
+- [x] Add config management (env variables)
 
-## Phase 2 – Database Layer [ ]
+## Phase 2 – Database Layer [x]
 
-- [ ] Setup SQLAlchemy models
-- [ ] Setup DB session & engine
-- [ ] Add Alembic migrations
-- [ ] Create initial migration for v1 schema
-- [ ] Seed roles & doors (optional)
+- [x] Setup SQLAlchemy models
+- [x] Setup DB session & engine
+- [x] Add Alembic migrations
+- [x] Create initial migration for v1 schema
+- [x] Seed roles & doors (optional)
 
 ## Phase 3 – Core Business Logic [ ]
 
