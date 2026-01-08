@@ -16,13 +16,13 @@
 - [x] Add basic health check endpoint
 - [x] Add config management (env variables)
 
-## Phase 2 – Database Layer [ ]
+## Phase 2 – Database Layer [x]
 
 - [x] Setup SQLAlchemy models
 - [x] Setup DB session & engine
-- [ ] Add Alembic migrations
-- [ ] Create initial migration for v1 schema
-- [ ] Seed roles & doors (optional)
+- [x] Add Alembic migrations
+- [x] Create initial migration for v1 schema
+- [x] Seed roles & doors (optional)
 
 ## Phase 3 – Core Business Logic [ ]
 

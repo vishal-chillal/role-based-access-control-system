@@ -67,4 +67,5 @@ The system allows administrators to:
 ```bash
 ./scripts/setup_env.sh
 uvicorn app.main:app --reload
+python -m scripts.seed_data
 ```
