@@ -7,7 +7,7 @@ Contains core RBAC logic and access verification methods.
 """
 
 from sqlalchemy.orm import Session
-from app.models.acces_card import AccessCard
+from app.models.access_card import AccessCard
 from app.models.user import User
 from app.models.role_door_access import RoleDoorAccess
 from app.core.constants import AccessDecisionReason
@@ -28,12 +28,12 @@ class AccessControlService:
             tuple[bool, str]: Access granted status and message.
         """
 
-        card = db.query(AccessCard).filter(AccessCard.uid == card_uid).first()
+        card = db.query(AccessCard).filter(AccessCard.card_uid == card_uid).first()
         if not card:
             return False, AccessDecisionReason.INVALID_OR_INACTIVE_CARD
  
         user = db.query(User).filter(User.id == card.user_id).first()
-        if not user or not user.is_active:
+        if not user or not user.status == "active":
             return False, AccessDecisionReason.INACTIVE_USER
 
         role_access = db.query(RoleDoorAccess).filter(

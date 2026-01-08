@@ -5,6 +5,7 @@ pydantic-settings
 pytest
 pytest-cov
 httpx
+assertpy
 
 sqlalchemy>=2.0
 psycopg2-binary
