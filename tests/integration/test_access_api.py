@@ -17,10 +17,13 @@ def test_access_check_invalid_card():
         "door_id": 1
     }
     response = client.post("/access/check", json=payload)
-    assert_that(response.status_code).is_equal_to(200)
+
+    assert_that(response.status_code).described_as(
+        "HTTP status code should indicate access denied").is_equal_to(401)
+
     data = response.json()
-    assert_that(data["access_granted"]).described_as(
+    assert_that(data["detail"]["access_granted"]).described_as(
         "Access should be denied for invalid card").is_false()
-    assert_that(data["reason"]).described_as(
+    assert_that(data["detail"]["reason"]).described_as(
         "Reason should be INVALID_CARD").is_equal_to(
             AccessDecisionReason.INVALID_OR_INACTIVE_CARD)
