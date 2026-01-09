@@ -34,11 +34,11 @@
 
 ## Phase 4 – API Implementation [ ]
 
+- [x] Implement access check API
 - [ ] Implement role APIs
 - [ ] Implement door APIs
 - [ ] Implement user APIs
 - [ ] Implement access card APIs
-- [ ] Implement access check API
 - [ ] Add error handling & validations
 
 ## Phase 5 – Testing [ ]
