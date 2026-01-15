@@ -1,5 +1,5 @@
 """
-Pytest fixtures for database and services
+Pytest fixtures for database and services (UNIT TESTS ONLY)
 """
 import os
 import pytest
@@ -7,7 +7,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.db.session import Base
-from app.core.config import Settings
 
 
 
@@ -18,11 +17,9 @@ def test_engine():
     """
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
-        # Fallback to test database URL if not set
-        settings = Settings(_env_file=".env.test")
-        database_url = settings.database_url
+        raise RuntimeError("DATABASE_URL must be set for unit tests")
 
-    engine = create_engine(settings.database_url)
+    engine = create_engine(database_url)
     Base.metadata.create_all(bind=engine)
 
     yield engine

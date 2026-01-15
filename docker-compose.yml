@@ -3,50 +3,26 @@ version: "3.9"
 services:
   postgres:
     image: postgres:16
-    container_name: rbac_postgres
+    container_name: rbac_postgres_ci
     restart: unless-stopped
 
     environment:
       POSTGRES_USER: rbac_user
       POSTGRES_PASSWORD: rbac_password
-      POSTGRES_DB: rbac_db
+      POSTGRES_DB: postgres   # IMPORTANT: admin DB
       TZ: Asia/Kolkata
 
     ports:
       - "5432:5432"
 
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_ci_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rbac_user -d rbac_db"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-  
-  postgres_test:
-    image: postgres:16
-    container_name: rbac_postgres_test
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: rbac_test_user
-      POSTGRES_PASSWORD: rbac_test_password
-      POSTGRES_DB: rbac_test_db
-      TZ: Asia/Kolkata
-
-    ports:
-      - "5433:5432"
-
-    volumes:
-      - postgres_test_data:/var/lib/postgresql/data
-
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rbac_test_user -d rbac_test_db"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U rbac_user -d postgres"]
+      interval: 5s
       timeout: 5s
       retries: 5
 
 volumes:
-  postgres_data:
-  postgres_test_data:
+  postgres_ci_data:
