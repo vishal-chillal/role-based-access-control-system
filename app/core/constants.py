@@ -9,3 +9,9 @@ class AccessDecisionReason:
     INVALID_OR_INACTIVE_CARD = "INVALID_OR_INACTIVE_CARD"
     INACTIVE_USER = "INACTIVE_USER"
     ROLE_HAS_NO_ACCESS = "ROLE_HAS_NO_ACCESS"
+
+class RoleManagementReason:
+    """Reasons for role management decisions."""
+
+    ROLE_ALREADY_EXISTS = "ROLE_ALREADY_EXISTS"
+    ROLE_NOT_FOUND = "ROLE_NOT_FOUND"
