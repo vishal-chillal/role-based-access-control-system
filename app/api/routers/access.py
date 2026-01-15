@@ -12,7 +12,7 @@ from app.api.http_status_mapper import ACCESS_REASON_TO_HTTP_STATUS
 
 router = APIRouter(
     prefix="/access",
-    tags=["access"],
+    tags=["Access Control"],
 )
 
 @router.post("/check", response_model=AccessCheckResponse,
