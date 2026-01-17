@@ -15,3 +15,9 @@ class RoleManagementReason:
 
     ROLE_ALREADY_EXISTS = "ROLE_ALREADY_EXISTS"
     ROLE_NOT_FOUND = "ROLE_NOT_FOUND"
+
+class DoorManagementReason:
+    """Reasons for door management decisions."""
+
+    DOOR_ALREADY_EXISTS = "DOOR_ALREADY_EXISTS"
+    DOOR_NOT_FOUND = "DOOR_NOT_FOUND"

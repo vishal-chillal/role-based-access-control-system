@@ -1,5 +1,7 @@
 """
 Unit tests for the Access Control Service.
+- Testing access granted and denied scenarios.
+- Testing various reasons for access denial.
 """
 from assertpy import assert_that
 
