@@ -17,7 +17,6 @@ def test_create_get_list_delete_role():
         "description": "System administrator with full access"
     }
     create_response = client.post("/roles/", json=payload)
-    print(create_response.json())
     role_id = create_response.json()["id"]
     assert_that(create_response.status_code).described_as(
         "Role creation should return status code 201").is_equal_to(201)
