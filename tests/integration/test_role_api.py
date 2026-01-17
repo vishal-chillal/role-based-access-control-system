@@ -53,12 +53,20 @@ def test_create_get_list_delete_role():
     assert_that(delete_response.status_code).described_as(
         "Deleting role should return status code 204").is_equal_to(204)
 
+    # Verify the role has been deleted
+    get_after_delete_resp = client.get(f"/roles/{role_id}")
+    assert_that(get_after_delete_resp.status_code).described_as(
+        "Retrieving deleted role, expected status code 404").is_equal_to(404)
+    assert_that(get_after_delete_resp.json()["detail"]["reason"]).described_as(
+        "Reason should indicate role not found").is_equal_to("ROLE_NOT_FOUND")
+
 def test_get_nonexistent_role():
     """Test retrieving a non-existent role."""
     non_existent_role_id = 9999
     response = client.get(f"/roles/{non_existent_role_id}")
     assert_that(response.status_code).described_as(
-        "Retrieving non-existent role should return status code 404").is_equal_to(404)
+        "Retrieving non-existent role,  expected status code 404"
+        ).is_equal_to(404)
     assert_that(response.json()["detail"]["reason"]).described_as(
         "Reason should indicate role not found").is_equal_to("ROLE_NOT_FOUND")
     
@@ -67,6 +75,6 @@ def test_delete_nonexistent_role():
     non_existent_role_id = 9999
     response = client.delete(f"/roles/{non_existent_role_id}")
     assert_that(response.status_code).described_as(
-        "Deleting non-existent role should return status code 404").is_equal_to(404)
+        "Deleting non-existent role, expected status code 404").is_equal_to(404)
     assert_that(response.json()["detail"]["reason"]).described_as(
         "Reason should indicate role not found").is_equal_to("ROLE_NOT_FOUND")

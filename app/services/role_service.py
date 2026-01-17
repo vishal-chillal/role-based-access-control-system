@@ -83,15 +83,19 @@ class RoleService:
     
     
     @staticmethod
-    def list_roles(db: Session) -> list[Role]:
+    def list_roles(db: Session, limit: int, offset: int) -> list[Role]:
         """
         List all roles in the database.
 
         Args:
             db (Session): Database session.
-
+            limit (int): Maximum number of roles to return.
+            offset (int): Number of roles to skip before starting to collect the result set.
         Returns:
             list[Role]: List of all roles.
         """
         logger.info("Listing all roles")
-        return db.query(Role).all()
+        # handle negative limit and offset
+        limit = max(0, limit)
+        offset = max(0, offset)
+        return db.query(Role).offset(offset).limit(limit).all()

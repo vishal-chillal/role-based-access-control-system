@@ -2,7 +2,7 @@
 API router for role management endpoints.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db_session
@@ -101,15 +101,19 @@ def delete_role(
 
 @router.get("/", response_model=list[RoleResponse])
 def list_roles(
+    limit: int = Query(10, ge=0),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db_session)
 ) -> list[RoleResponse]:
     """
     Endpoint to list all roles.
 
     Args:
+        limit (int): Maximum number of roles to return.
+        offset (int): Number of roles to skip before starting to collect the result set.
         db (Session): Database session dependency.
 
     Returns:
         list[RoleResponse]: List of all roles.
     """
-    return RoleService.list_roles(db=db)
+    return RoleService.list_roles(db=db, limit=limit, offset=offset)
