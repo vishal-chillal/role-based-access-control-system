@@ -2,7 +2,6 @@
 Pytest fixtures for database and services (UNIT TESTS ONLY)
 """
 import os
-import uuid
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -10,10 +9,8 @@ from sqlalchemy.orm import sessionmaker
 from app.db.session import Base
 from app.services.role_service import RoleService
 from app.services.door_service import DoorService
-from app.models.role import Role
-from app.models.door import Door
-from app.models.role_door_access import RoleDoorAccess
-
+from tests.factories.door_factory import build_door_payload
+from tests.factories.role_factory import build_role_payload
 
 
 @pytest.fixture(scope="session")
@@ -57,52 +54,38 @@ def db_session(test_engine):
 def role_and_door_factory(db_session):
     """
     Factory fixture to create roles and/or doors.
-    Tracks created roles and doors for cleanup after tests.
-    created_roles = []
-    created_doors = []
+    Returns a function that can be called to create roles and doors.
+    Usage:
+        roles, doors = role_and_door_factory(roles=2, doors=3, prefix="test_")
+    Returns:
+        tuple: (list of Role instances, list of Door instances)
     """
-    
-    created_roles = []
-    created_doors = []
-    
+
     def _factory_create(roles: int = 0,
                         doors: int = 0,
-                        prefix: str = "Test_"):
+                        prefix: str = "unit_test_"):
+        """
+        Create specified number of roles and doors with a given prefix.
+        Args:
+            roles (int): Number of roles to create.
+            doors (int): Number of doors to create.
+            prefix (str): Prefix for the names of roles and doors.
+        Returns:
+            tuple: (list of Role instances, list of Door instances)
+        """
         role_list = []
         door_list = []
-        if roles:
-            for _ in range(roles):
-                role_name = f"{prefix}Role-" + str(uuid.uuid4())[:8]
-                role = RoleService.create_role(
-                    db=db_session,
-                    name=role_name,
-                    description=f"Role for {role_name}"
-                )
-                created_roles.append(role)
-                role_list.append(role)
-        if doors:
-            for _ in range(doors):
-                door_info = {
-                    "name": f"{prefix}Door-" + str(uuid.uuid4())[:8],
-                    "floor": 1,
-                    "is_restricted": False
-                }
-                door = DoorService.create_door(
-                    db=db_session,
-                    name=door_info["name"],
-                    floor=door_info["floor"],
-                    is_restricted=door_info["is_restricted"]
-                )
-                created_doors.append(door)
-                door_list.append(door)
+        for _ in range(roles):
+            payload = build_role_payload(prefix)
+            role_list.append(
+                RoleService.create_role(db=db_session, **payload)
+            )
+
+        for _ in range(doors):
+            payload = build_door_payload(prefix)
+            door_list.append(
+                DoorService.create_door(db=db_session, **payload)
+            )
+
         return role_list, door_list
-    yield _factory_create
-    # Cleanup created roles and doors after test
-    db_session.query(RoleDoorAccess).delete()
-    db_session.commit()
-    for role in created_roles:
-        db_session.delete(role)
-    for door in created_doors:
-        db_session.delete(door)
-    db_session.commit()
- 
+    return _factory_create
