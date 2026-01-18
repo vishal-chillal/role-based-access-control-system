@@ -2,10 +2,11 @@
 API router for role-door mapping operations.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_db_session
 from app.services.role_door_service import RoleDoorMappingService
+from app.core.constants import RoleDoorMappingReason
 
 from app.api.http_status_mapper import ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS
 
@@ -39,19 +40,19 @@ def assign_door_to_role(
 
     """
     
-    mapping = RoleDoorMappingService.assign_door_to_role(
+    resp = RoleDoorMappingService.assign_door_to_role(
         db=db,
         role_id=role_id,
         door_id=door_id
     )
-    if isinstance(mapping, str):
-        status_code = ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS.get(mapping)
+    if resp != RoleDoorMappingReason.MAPPING_GRANTED:
+        status_code = ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS.get(resp)
         raise HTTPException(
             status_code=status_code,
-            detail={"reason": mapping}
+            detail={"reason": resp}
         )
+    return resp
 
-    return mapping
 
 @router.delete("/{role_id}/doors/{door_id}",
                status_code=status.HTTP_200_OK,
@@ -60,7 +61,7 @@ def assign_door_to_role(
                        "description": "Mapping not found"
                    }
                })
-def remove_door_from_role(
+def revoke_door_from_role(
     role_id:int,
     door_id:int,
     db: Session = Depends(get_db_session)
@@ -75,19 +76,19 @@ def remove_door_from_role(
 
     """
     
-    result = RoleDoorMappingService.remove_door_from_role(
+    result = RoleDoorMappingService.revoke_door_from_role(
         db=db,
         role_id=role_id,
         door_id=door_id
     )
-    if isinstance(result, str):
+    if result != RoleDoorMappingReason.MAPPING_REVOKED:
         status_code = ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS.get(result)
         raise HTTPException(
             status_code=status_code,
             detail={"reason": result}
         )
 
-    return {"detail": "Mapping removed successfully"}
+    return result
 
 @router.get("/{role_id}/doors",
             status_code=status.HTTP_200_OK,

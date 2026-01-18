@@ -33,7 +33,7 @@ class DoorService:
         existing_door = db.query(Door).filter(Door.name == name).first()
         if existing_door:
             err_msg = f"Door creation failed: door \
-                with name [{name}] already exists"
+with name [{name}] already exists"
             logger.warning(err_msg)
             print(  err_msg  )
             return DoorManagementReason.DOOR_ALREADY_EXISTS
