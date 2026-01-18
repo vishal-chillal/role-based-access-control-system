@@ -21,3 +21,11 @@ class DoorManagementReason:
 
     DOOR_ALREADY_EXISTS = "DOOR_ALREADY_EXISTS"
     DOOR_NOT_FOUND = "DOOR_NOT_FOUND"
+    
+class RoleDoorMappingReason:
+    """Reasons for role-door mapping decisions."""
+
+    MAPPING_ALREADY_EXISTS = "MAPPING_ALREADY_EXISTS"
+    MAPPING_NOT_FOUND = "MAPPING_NOT_FOUND"
+    MAPPING_REVOKED = "MAPPING_REVOKED"
+    MAPPING_GRANTED = "MAPPING_GRANTED"

@@ -16,8 +16,10 @@ router = APIRouter(
 )
 
 @router.post("/check", response_model=AccessCheckResponse,
-responses={status.HTTP_401_UNAUTHORIZED: {"description": "Invalid or inactive card"},
-           status.HTTP_403_FORBIDDEN: {"description": "Inactive user or role has no access"}})
+responses={
+    status.HTTP_401_UNAUTHORIZED: {"description": "Invalid or inactive card"},
+    status.HTTP_403_FORBIDDEN: {
+        "description": "Inactive user or role has no access"}})
 def check_access(
     payload: AccessCheckRequest,
     db: Session = Depends(get_db_session)
