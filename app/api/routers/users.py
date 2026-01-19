@@ -6,10 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db_session
 from app.services.user_service import UserService
 from app.schemas.user import UserCreate, UserResponse, UserUpdateStatus
-from app.core.constants import (
-    UserManagementReason,
-    RoleManagementReason
-)
+
 from app.api.http_status_mapper import USER_REASON_TO_HTTP_STATUS
 
 router = APIRouter(
@@ -47,7 +44,10 @@ def create_user(
 
     user = UserService.create_user(
         db=db,
-        user_data=payload
+        name=payload.name,
+        email=payload.email,
+        role_id=payload.role_id,
+        status=payload.status
     )
     if isinstance(user, str):
         status_code = USER_REASON_TO_HTTP_STATUS.get(user)
@@ -121,39 +121,6 @@ def list_users(
                         "description": "User not found"
                     }
                 })
-def delete_user(
-    user_id: int,
-    db: Session = Depends(get_db_session)
-) -> None:
-    """
-    Endpoint to delete a user by their ID.
-
-    Args:
-        user_id (int): ID of the user to delete.
-        db (Session): Database session dependency.
-
-    Raises:
-        HTTPException: If the user is not found.
-    """
-
-    result = UserService.delete_user(
-        db=db,
-        user_id=user_id
-    )
-    if isinstance(result, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(result)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": result}
-        )
-    return result
-
-@router.delete("/{user_id}/status", status_code=status.HTTP_204_NO_CONTENT,
-                responses={
-                    status.HTTP_404_NOT_FOUND: {
-                        "description": "User not found"
-                    }
-                })
 def deactivate_user(
     user_id: int,
     db: Session = Depends(get_db_session)) -> None:
@@ -178,6 +145,7 @@ def deactivate_user(
     return result
 
 @router.patch("/{user_id}/status", response_model=UserResponse,
+              status_code=status.HTTP_202_ACCEPTED,
               responses={
                   status.HTTP_404_NOT_FOUND: {
                       "description": "User not found"

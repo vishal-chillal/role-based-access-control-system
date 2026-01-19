@@ -19,7 +19,6 @@ def test_create_get_list_delete_door():
         "is_restricted": False
     }
     create_response = client.post("/doors/", json=payload)
-    print(create_response.json())
     door_id = create_response.json()["id"]
     assert_that(create_response.status_code).described_as(
         "Door creation should return status code 201").is_equal_to(201)

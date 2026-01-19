@@ -35,7 +35,6 @@ class DoorService:
             err_msg = f"Door creation failed: door \
 with name [{name}] already exists"
             logger.warning(err_msg)
-            print(  err_msg  )
             return DoorManagementReason.DOOR_ALREADY_EXISTS
         new_door = Door(
             name=name,
@@ -46,8 +45,7 @@ with name [{name}] already exists"
         db.commit()
         db.refresh(new_door)
         success_msg = f"Door created successfully: \
-            id={new_door.id}, name={new_door.name}"
-        print(  success_msg  )
+id={new_door.id}, name={new_door.name}"
         logger.info(success_msg)
         return new_door
     
