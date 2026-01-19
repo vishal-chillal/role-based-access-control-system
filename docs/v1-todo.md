@@ -22,6 +22,8 @@
 - [x] Setup DB session & engine
 - [x] Add Alembic migrations
 - [x] Create initial migration for v1 schema
+- [x] Alembic migration cleanup & single source of truth
+- [x] CI-safe migration execution
 - [x] Seed roles & doors (optional)
 
 ## Phase 3 – Core Business Logic [x]
@@ -29,25 +31,36 @@
 - [x] Implement role management service
 - [x] Implement door management service
 - [x] Implement role–door access service
-- [x] Implement user management service
+- [ ] Implement user management service
 - [x] Implement access-check logic (core)
+- [x] Centralized structured logging
+- [x] Log access decisions with reasons
+- [ ] Add request/response logging middleware (optional)
 
 ## Phase 4 – API Implementation [ ]
 
 - [x] Implement access check API
-- [ ] Implement role APIs
-- [ ] Implement door APIs
+- [x] Implement role APIs
+- [x] Implement door APIs
 - [ ] Implement user APIs
 - [ ] Implement access card APIs
-- [ ] Add error handling & validations
+- [x] Central HTTP status mapping
+- [x] Consistent error response structure
+- [ ] Input validation edge cases
 
 ## Phase 5 – Testing [ ]
 
 - [x] Unit tests for access logic
-- [ ] Integration tests for APIs
+- [x] Integration tests for core APIs (role, door, access, role-door)
+- [x] Enforce minimum coverage threshold
+- [x] Separate unit and integration databases
+- [x] Factory-based test data creation
+- [x] Reliable teardown & cleanup strategy
+- [ ] Integration tests for User APIs
+- [ ] Integration tests for Access card APIs
 - [ ] E2E tests for full access flow
 - [ ] Add pytest-cov coverage reporting
-- [ ] Enforce minimum coverage threshold
+- [ ] Parallel-safe test execution (future)
 
 ## Phase 6 – Containerization & Deployment [ ]
 
@@ -60,7 +73,7 @@
 
 - [x] Setup GitLab CI pipeline
 - [x] Run tests in pipeline
-- [ ] Generate coverage report in CI
+- [x] Generate coverage report in CI
 - [ ] Build Docker image in CI
 - [ ] (Optional) Auto-deploy on main branch
 

@@ -6,6 +6,7 @@ core routes and middleware.
 """
 
 from fastapi import FastAPI
+from app.api.routers.users import router as users_router
 from app.api.routers.access import router as access_router
 from app.api.routers.roles import router as roles_router
 from app.api.routers.doors import router as doors_router
@@ -20,6 +21,7 @@ app = FastAPI(
 app.include_router(access_router)
 app.include_router(roles_router)
 app.include_router(doors_router)
+app.include_router(users_router)
 app.include_router(role_doors_router)
 
 @app.get("/health", tags=["health"])
