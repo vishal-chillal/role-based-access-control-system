@@ -8,7 +8,7 @@ Unit tests for RoleDoorMappingService in role_door_service.py
 - Handling non-existent mappings.
 - Revoking missing mappings.
 """
-
+import pytest
 from sqlalchemy.orm import Session
 from app.services.door_service import DoorService
 from app.services.role_service import RoleService
@@ -117,44 +117,38 @@ def test_revoke_door_from_role(db_session: Session, role_and_door_factory):
         "Revocation should return MAPPING_REVOKED"
         ).is_equal_to(RoleDoorMappingReason.MAPPING_REVOKED)
     
-def test_revoke_nonexistent_mapping(db_session: Session, role_and_door_factory):
+@pytest.mark.parametrize("data", ["role", "door", "mapping"])
+def test_revoke_nonexistent_entity(
+    db_session: Session, role_and_door_factory, data):
     """
-    Test revoking a door from a role when the mapping does not exist.
+    Test revoking a non-existent role or door.
     """
     roles, doors = role_and_door_factory(
-        roles=1, doors=1, prefix="test_revoke_nonexistent_")
-    role_id = roles[0].id
+        roles=1,
+        doors=1,
+        prefix="test_revoke_nonexistent_")
     door_id = doors[0].id
+    role_id = roles[0].id
 
-    # revoke without assigning first
+    if data == "door":
+        door_id = 99999
+        expected_err_msg = DoorManagementReason.DOOR_NOT_FOUND
+    elif data == "role":
+        role_id = 99999
+        expected_err_msg = RoleManagementReason.ROLE_NOT_FOUND
+    elif data == "mapping":
+        expected_err_msg = RoleDoorMappingReason.MAPPING_NOT_FOUND
+        
     result = RoleDoorMappingService.revoke_door_from_role(
         db=db_session,
         role_id=role_id,
         door_id=door_id
     )
 
-    assert_that(result).described_as(
-        "Revocation of non-existent mapping should return MAPPING_NOT_FOUND"
-        ).is_equal_to(RoleDoorMappingReason.MAPPING_NOT_FOUND)
-    
-def test_revoke_door_from_nonexistent_role(
-    db_session: Session, role_and_door_factory):
-    """
-    Test revoking a door from a non-existent role.
-    """
-    _, doors = role_and_door_factory(doors=1, prefix="test_revoke_nonexistent_")
-    door_id = doors[0].id
-    nonexistent_role_id = 8888
-
-    result = RoleDoorMappingService.revoke_door_from_role(
-        db=db_session,
-        role_id=nonexistent_role_id,
-        door_id=door_id
-    )
-
-    assert_that(result).described_as(
+    assert_that(expected_err_msg).described_as(
         "Revocation from non-existent role should return ROLE_NOT_FOUND"
-        ).is_equal_to(RoleManagementReason.ROLE_NOT_FOUND)
+        ).is_equal_to(result)
+
     
 def test_list_doors_for_role(db_session: Session, role_and_door_factory):
     """Test listing doors assigned to a role."""

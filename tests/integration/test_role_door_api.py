@@ -5,6 +5,7 @@ Integration tests for Role-Door API endpoints.
 - Listing doors for a role via API.
 """
 
+import pytest
 from fastapi.testclient import TestClient
 from app.core.constants import (
     RoleDoorMappingReason
@@ -15,7 +16,7 @@ from assertpy import assert_that
 
 client = TestClient(app)
 
-def test_assing_list_revoke_role_door_api(role_and_door_factory):
+def test_assigning_list_revoke_role_door_api(role_and_door_factory):
     """Test assigning, listing, and revoking doors for a role via API."""
 
     roles, doors  = role_and_door_factory(
@@ -80,3 +81,60 @@ def test_assing_list_revoke_role_door_api(role_and_door_factory):
     doors_list_after_revoke = response.json()
     assert_that(doors_list_after_revoke).described_as(
         "Doors list should contain one door after revocation").is_length(1)
+    
+
+@pytest.mark.parametrize(
+    "operation",[
+        "CREATE",
+        "DELETE",
+        "LIST"
+    ]
+)
+def test_invalid_entity(role_and_door_factory, operation):
+    """
+    Test invalid role or door
+    """
+    _, doors = role_and_door_factory(
+        client=client,
+        roles=1,
+        doors=1,
+        prefix="test_api_invalid_"
+    )
+    door_id = doors[0]
+    
+    if operation == "CREATE":
+        invalid_role_id = 9999999
+        # Assign door to role
+        response = client.post(f"/roles/{invalid_role_id}/doors/{door_id}")
+        
+        assert_that(404).described_as(
+            "Role door mapping creation should give 404 for invalid role"
+        ).is_equal_to(response.status_code)
+        assert_that("ROLE_NOT_FOUND").described_as(
+            "Role door mapping creation should return reason: Role not found"
+        ).is_equal_to(response.json()["detail"]["reason"])
+        
+    elif operation == "DELETE":
+        invalid_role_id = 9999999
+        # Assign door to role
+        response = client.delete(f"/roles/{invalid_role_id}/doors/{door_id}")
+        
+        assert_that(404).described_as(
+            "Role door mapping creation should give 404 for invalid role"
+        ).is_equal_to(response.status_code)
+        assert_that("ROLE_NOT_FOUND").described_as(
+            "Role door mapping creation should return reason: Role not found"
+        ).is_equal_to(response.json()["detail"]["reason"])
+        
+    elif operation == "LIST":
+        invalid_role_id = 9999999
+        # Assign door to role
+        response = client.get(f"/roles/{invalid_role_id}/doors/")
+        
+        assert_that(404).described_as(
+            "Role door mapping creation should give 404 for invalid role"
+        ).is_equal_to(response.status_code)
+        assert_that("ROLE_NOT_FOUND").described_as(
+            "Role door mapping creation should return reason: Role not found"
+        ).is_equal_to(response.json()["detail"]["reason"])
+        
