@@ -147,8 +147,9 @@ class UserService:
             User | str: The updated user or a reason string.
         """
         logger.info("User status update initiated: id=%d, new_status=%s",
-                    user_id, status_data.status)
-        if status_data.status not in UserStatus:
+                    user_id, status_data)
+        
+        if status_data not in UserStatus:
             return UserManagementReason.INVALID_STATUS
         user = db.query(User).filter(User.id == user_id).first()
         if not user:
@@ -158,7 +159,7 @@ class UserService:
         if user.status == UserStatus.TERMINATED:
             return UserManagementReason.INVALID_STATUS
         
-        user.status = status_data.status
+        user.status = status_data
         db.commit()
         db.refresh(user)
         logger.info("User status updated successfully: id=%d, new_status=%s",

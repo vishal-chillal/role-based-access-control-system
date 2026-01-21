@@ -174,7 +174,7 @@ def update_user_status(
     user = UserService.update_user_status(
         db=db,
         user_id=user_id,
-        status_data=payload
+        status_data=payload.status
     )
     if isinstance(user, str):
         status_code = USER_REASON_TO_HTTP_STATUS.get(user)

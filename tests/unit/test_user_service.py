@@ -1,20 +1,19 @@
 """
 Unit tests for user service.
 - create user with valid role
+- update user status
+- get user by ID
+- terminate user
+
 - create user with invalid role
 - create duplicate user (email)
-- get user by ID
 - get non-existent user
-- update user status
-- terminate user
-- list users with normal limit and offset
-- list users with exceeding limit
-- list users with exceeding offset
-- list users with negative limit
-- list users with negative offset
-- list users with zero limit
+- delete non-existent user
+- update invalid status
+- update status of non-existent user
+
 """
-import random
+import pytest
 from sqlalchemy.orm import Session
 from app.services.user_service import UserService
 from app.core.constants import (
@@ -27,10 +26,25 @@ from app.models.role import Role
 from assertpy import assert_that
 from tests.factories.user_factory import build_user_payload
 
-def test_create_user_with_valid_role(
-    db_session: Session, role_and_door_factory):
-    """Test creating a user with a valid role."""
-    # First, create a role
+def helper_validate_function(response, user_data):
+    """
+    Helper function to validate the responcse, comparing with user data 
+    """
+    assert_that(response).described_as(
+        "Response user should not be None").is_not_none()
+    assert_that(user_data["name"]).described_as(
+        "Name should match").is_equal_to(response.name)
+    assert_that(user_data["email"]).described_as(
+        "Email should match").is_equal_to(response.email)
+    assert_that(user_data["role_id"]).described_as(
+        "Role ID should match").is_equal_to(response.role_id)
+    assert_that(user_data["status"]).described_as(
+        "Status should match").is_equal_to(response.status)
+    
+    
+
+def helper_factory_function(db_session:Session, prefix:str, role_and_door_factory):
+    """Helper function to create role and user"""
     role, _ = role_and_door_factory(
         roles=1, doors=0, prefix="test_create_user_")
 
@@ -38,29 +52,131 @@ def test_create_user_with_valid_role(
     
     user_data = build_user_payload(
         prefix="testuser_", role_id=role_id, status=UserStatus.ACTIVE)
-    user_create = UserService.create_user(
+    user_create_resp = UserService.create_user(
         db=db_session,
         name=user_data["name"],
         email=user_data["email"],
         status=user_data["status"],
         role_id=user_data["role_id"]
         )
-    assert_that(user_create).described_as(
-        "Created user should not be None").is_not_none()
-    assert_that(user_data["name"]).described_as(
-        "Name should match").is_equal_to(user_create.name)
-    assert_that(user_data["email"]).described_as(
-        "Email should match").is_equal_to(user_create.email)
-    assert_that(user_data["role_id"]).described_as(
-        "Role ID should match").is_equal_to(user_create.role_id)
+    return user_create_resp, user_data
+
+# ------------------ Positive tests ---------------------- #
+
+def test_create_user_with_valid_role(
+    db_session: Session, role_and_door_factory):
+    """Test creating a user with a valid role."""
+    # setup
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_create_user_", role_and_door_factory)    
+    # validation
+    helper_validate_function(response=user_create_resp, user_data=user_data)
+
+def test_update_user_status(db_session: Session, role_and_door_factory):
+    """Update status of the user"""
+    # create user
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_update_user_", role_and_door_factory
+    )
     assert_that(user_data["status"]).described_as(
-        "Status should match").is_equal_to(user_create.status)
+        "Status should match").is_equal_to(user_create_resp.status)
+
+    # update user status
+    update_user_resp = UserService.update_user_status(
+        db=db_session,
+        user_id=user_create_resp.id,
+        status_data=UserStatus.INACTIVE
+    )
+    user_data["status"] = UserStatus.INACTIVE
+    helper_validate_function(response=update_user_resp, user_data=user_data)    
+
+def test_get_user_by_id(db_session: Session, role_and_door_factory):
+    """Test retrieving a user by ID."""
+    # Create user
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_get_user_", role_and_door_factory
+    )
+
+    # Retrieve the user by ID
+    retrieved_user = UserService.get_user_by_id(
+        db=db_session, user_id=user_create_resp.id)
+    
+    # Validate response
+    helper_validate_function(response=retrieved_user, user_data=user_data)
+
+def test_delete_user(db_session: Session, role_and_door_factory):
+    """Test delete user by its it"""
+    # Create user
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_delete_user_", role_and_door_factory
+    )
+    # Delete user
+    UserService.delete_user(
+        db=db_session, user_id=user_create_resp.id)
+    
+    # Retrieve the user by ID
+    retrieved_user = UserService.get_user_by_id(
+        db=db_session, user_id=user_create_resp.id)
+    
+    user_data["status"] = UserStatus.TERMINATED
+    helper_validate_function(response=retrieved_user, user_data=user_data)
+
+def test_list_users(db_session: Session, role_and_door_factory):
+    """Test listing of users"""
+    # get old users
+    response = UserService.list_users(db=db_session)
+    old_user_count = len(response)
+    
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_list_user_1_", role_and_door_factory
+    )
+    # validate 
+    helper_validate_function(response=user_create_resp, user_data=user_data)
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_list_user_2_", role_and_door_factory
+    )
+    helper_validate_function(response=user_create_resp, user_data=user_data)
+ 
+    # listing of users   
+    response = UserService.list_users(db=db_session)
+    assert_that(len(response)).described_as(
+        f"Total users listed should be {2 + old_user_count}"
+    ).is_equal_to(2+old_user_count)
+    
+    
+    
+# ------------------------ Negative Tests ------------------------------ #
+
+def test_create_user_with_invalid_status(
+    db_session: Session, role_and_door_factory):
+    """Test creating user with invalid user status"""
+    # First, create a role
+    role, _ = role_and_door_factory(
+        roles=1, doors=0, prefix="test_create_user_")
+    role_id = role[0].id
+    invalid_status = "INVALID"
+    user_data = build_user_payload(
+        prefix="invalid_status_user_", role_id=role_id, 
+        status=invalid_status)
+    user_create_resp = UserService.create_user(
+        db=db_session,
+        name=user_data["name"],
+        email=user_data["email"],
+        status=user_data["status"],
+        role_id=user_data["role_id"]
+        )
+    
+    assert_that(user_create_resp).described_as(
+        "Created user should not be None").is_not_none()
+    assert_that(UserManagementReason.INVALID_STATUS).described_as(
+        "Name should match").is_equal_to(user_create_resp)
+    
 
 def test_create_user_with_invalid_role(db_session: Session):
     """Test creating a user with an invalid role."""
     invalid_role_id = 9999  # Assuming this role ID does not exist
     user_data = build_user_payload(
-        prefix="invalidroleuser_", role_id=invalid_role_id, 
+        prefix="invalid_role_user_", role_id=invalid_role_id, 
         status=UserStatus.ACTIVE)
     
     result = UserService.create_user(
@@ -76,88 +192,66 @@ def test_create_user_with_invalid_role(db_session: Session):
     
 def test_create_duplicate_user(db_session: Session, role_and_door_factory):
     """Test creating a duplicate user (same name)."""
-    # First, create a role
-    role, _ = role_and_door_factory(
-        roles=1, doors=0, prefix="test_duplicate_user_")
-    role_id = role[0].id
+    # Create user
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_duplicate_user_", role_and_door_factory
+    )
+    # validate
+    helper_validate_function(response=user_create_resp, user_data=user_data)
 
-    user_data = build_user_payload(
-        prefix="duplicateuser_", role_id=role_id, status=UserStatus.ACTIVE)
-    
-    # Create the first user
-    first_user = UserService.create_user(
+    result = UserService.create_user(
         db=db_session,
         name=user_data["name"],
         email=user_data["email"],
         status=user_data["status"],
         role_id=user_data["role_id"]
-        )
-    assert_that(first_user).described_as(
-        "First user creation should succeed").is_instance_of(User)
-
-    # Attempt to create a duplicate user with the same name
-    duplicate_user_data = build_user_payload(
-        prefix="duplicateuser_", role_id=role_id, status=UserStatus.ACTIVE)
-    duplicate_user_data["name"] = first_user.name  # Force same name
-
-    result = UserService.create_user(
-        db=db_session,
-        name=duplicate_user_data["name"],
-        email=duplicate_user_data["email"],
-        status=duplicate_user_data["status"],
-        role_id=duplicate_user_data["role_id"]
         )
     assert_that(result).described_as(
         "Result should be USER_ALREADY_EXISTS").is_equal_to(
             UserManagementReason.USER_ALREADY_EXISTS)
-    
-def test_get_user_by_id(db_session: Session, role_and_door_factory):
-    """Test retrieving a user by ID."""
-    # First, create a role
-    role, _ = role_and_door_factory(
-        roles=1, doors=0, prefix="test_get_user_")
-    role_id = role[0].id
 
-    user_data = build_user_payload(
-        prefix="getuser_", role_id=role_id, status=UserStatus.ACTIVE)
-    
-    # Create the user
-    created_user = UserService.create_user(
+
+def test_invalid_status(db_session: Session, role_and_door_factory):
+    """Test invalid status update"""
+    # Create user
+    user_create_resp, user_data = helper_factory_function(
+        db_session, "test_duplicate_user_", role_and_door_factory
+    )
+    # validate
+    helper_validate_function(response=user_create_resp, user_data=user_data)
+
+    result = UserService.update_user_status(
         db=db_session,
-        name=user_data["name"],
-        email=user_data["email"],
-        status=user_data["status"],
-        role_id=user_data["role_id"]
-        )
-    assert_that(created_user).described_as(
-        "User creation for retrieval test should succeed"
-        ).is_instance_of(User)
+        user_id=user_create_resp.id,
+        status_data="INVALID STATUS"
+    )
+    assert_that(result).described_as(
+        "Error msg is expected to be Invalid Status").is_equal_to(
+            UserManagementReason.INVALID_STATUS)
+    
 
-    # Retrieve the user by ID
-    retrieved_user = UserService.get_user_by_id(
-        db=db_session, user_id=created_user.id)
-    
-    assert_that(retrieved_user).described_as(
-        "Retrieved user should be an instance of User"
-        ).is_instance_of(User)
-    assert_that(retrieved_user.id).described_as(
-        "Retrieved user ID should match").is_equal_to(created_user.id)
-    assert_that(user_data["name"]).described_as(
-        "Retrieved name should match").is_equal_to(retrieved_user.name)
-    assert_that(user_data["email"]).described_as(
-        "Retrieved email should match").is_equal_to(retrieved_user.email)
-    assert_that(user_data["role_id"]).described_as(
-        "Retrieved role ID should match").is_equal_to(retrieved_user.role_id)
-    assert_that(user_data["status"]).described_as(
-        "Retrieved status should match").is_equal_to(retrieved_user.status)
-    
-def test_get_nonexistent_user(db_session: Session):
-    """Test retrieving a user that does not exist."""
+@pytest.mark.parametrize(
+   "data", ["DELETE", "GET", "UPDATE"]
+)
+def test_nonexistant_user(db_session: Session, data):
+    """Test deletion of invalid user"""
     non_existent_user_id = 9999
 
-    result = UserService.get_user_by_id(
-        db=db_session, user_id=non_existent_user_id)
+    if data=="DELETE":
+        result = UserService.delete_user(
+            db=db_session, user_id=non_existent_user_id
+        )
+    elif data == "GET":
+        result = UserService.get_user_by_id(
+            db=db_session, user_id=non_existent_user_id)
     
+    elif data == "UPDATE":
+        result = UserService.update_user_status(
+            db=db_session,
+            user_id=non_existent_user_id,
+            status_data=UserStatus.INACTIVE
+        )
+
     assert_that(result).described_as(
         "Result should be USER_NOT_FOUND").is_equal_to(
             UserManagementReason.USER_NOT_FOUND)
