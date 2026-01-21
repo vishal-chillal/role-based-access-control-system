@@ -1,7 +1,6 @@
 """
-Pytest fixtures for database and services (UNIT TESTS ONLY)
+Pytest fixtures for database and services (INTEGRATION TESTS)
 """
-import os
 import pytest
 from alembic import command
 from alembic.config import Config
