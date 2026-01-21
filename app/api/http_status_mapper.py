@@ -6,7 +6,10 @@ from fastapi import status
 from app.core.constants import (
     AccessDecisionReason,
     RoleManagementReason,
-    DoorManagementReason)
+    DoorManagementReason,
+    RoleDoorMappingReason,
+    UserManagementReason
+)
 
 ACCESS_REASON_TO_HTTP_STATUS = {
     AccessDecisionReason.ACCESS_GRANTED: status.HTTP_200_OK,
@@ -23,4 +26,19 @@ ROLE_REASON_TO_HTTP_STATUS = {
 DOOR_REASON_TO_HTTP_STATUS = {
     DoorManagementReason.DOOR_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
     DoorManagementReason.DOOR_NOT_FOUND: status.HTTP_404_NOT_FOUND,
+}
+
+ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS = {
+    RoleDoorMappingReason.MAPPING_GRANTED: status.HTTP_201_CREATED,
+    RoleManagementReason.ROLE_NOT_FOUND: status.HTTP_404_NOT_FOUND,
+    DoorManagementReason.DOOR_NOT_FOUND: status.HTTP_404_NOT_FOUND,
+    RoleDoorMappingReason.MAPPING_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
+    RoleDoorMappingReason.MAPPING_NOT_FOUND: status.HTTP_404_NOT_FOUND,
+}
+
+USER_REASON_TO_HTTP_STATUS = {
+    UserManagementReason.USER_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
+    RoleManagementReason.ROLE_NOT_FOUND: status.HTTP_404_NOT_FOUND,
+    UserManagementReason.INVALID_STATUS: status.HTTP_400_BAD_REQUEST,
+    UserManagementReason.USER_NOT_FOUND: status.HTTP_404_NOT_FOUND,
 }

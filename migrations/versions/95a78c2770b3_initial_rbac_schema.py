@@ -1,8 +1,8 @@
 """initial rbac schema
 
-Revision ID: a9372b2e7a0d
+Revision ID: 95a78c2770b3
 Revises: 
-Create Date: 2026-01-15 20:29:36.419872
+Create Date: 2026-01-19 19:09:37.583444
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'a9372b2e7a0d'
+revision: str = '95a78c2770b3'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

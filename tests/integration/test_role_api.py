@@ -11,7 +11,7 @@ client = TestClient(app)
     
 def test_create_get_list_delete_role():
     """Test creating, retrieving, listing, and deleting roles."""
-    # Create a role to retrieve
+    # Create a role
     payload = {
         "name": "Admin",
         "description": "System administrator with full access"

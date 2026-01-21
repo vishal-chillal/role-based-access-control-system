@@ -1,6 +1,7 @@
 """
 Application-wide constants.
 """
+from enum import Enum
 
 class AccessDecisionReason:
     """Reasons for access control decisions."""
@@ -21,3 +22,27 @@ class DoorManagementReason:
 
     DOOR_ALREADY_EXISTS = "DOOR_ALREADY_EXISTS"
     DOOR_NOT_FOUND = "DOOR_NOT_FOUND"
+    
+class RoleDoorMappingReason:
+    """Reasons for role-door mapping decisions."""
+
+    MAPPING_ALREADY_EXISTS = "MAPPING_ALREADY_EXISTS"
+    MAPPING_NOT_FOUND = "MAPPING_NOT_FOUND"
+    MAPPING_REVOKED = "MAPPING_REVOKED"
+    MAPPING_GRANTED = "MAPPING_GRANTED"
+    
+class UserStatus(str, Enum):
+    """User status enumeration."""
+
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    TERMINATED = "terminated"
+    
+
+class UserManagementReason:
+    """Reasons for user management decisions."""
+
+    USER_CREATED = "USER_CREATED"
+    USER_ALREADY_EXISTS = "USER_ALREADY_EXISTS"
+    USER_NOT_FOUND = "USER_NOT_FOUND"
+    INVALID_STATUS = "INVALID_STATUS"

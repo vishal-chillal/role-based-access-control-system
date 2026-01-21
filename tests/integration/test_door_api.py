@@ -12,17 +12,16 @@ client = TestClient(app)
 
 def test_create_get_list_delete_door():
     """Test creating, retrieving, listing, and deleting doors."""
-    # Create a door to retrieve
+    # Create a door
     payload = {
         "name": "Entrance Door",
         "floor": 3,
         "is_restricted": False
     }
     create_response = client.post("/doors/", json=payload)
-    print(create_response.json())
-    door_id = create_response.json()["id"]
     assert_that(create_response.status_code).described_as(
         "Door creation should return status code 201").is_equal_to(201)
+    door_id = create_response.json()["id"]
     assert_that(create_response.json()["name"]).described_as(
         "Created door name should match").is_equal_to(payload["name"])
     assert_that(create_response.json()["floor"]).described_as(
@@ -88,3 +87,28 @@ def test_delete_nonexistent_door():
     assert_that(response.json()["detail"]["reason"]).described_as(
         "Reason for not found should be DOOR_NOT_FOUND").is_equal_to(
             DoorManagementReason.DOOR_NOT_FOUND)
+    
+def test_duplicate_door_creation():
+    """Test creating duplicate door"""
+    # Create a door
+    payload = {
+        "name": "Entrance Door",
+        "floor": 3,
+        "is_restricted": False
+    }
+    create_response = client.post("/doors/", json=payload)
+    assert_that(create_response.status_code).described_as(
+        "Door creation should return status code 201").is_equal_to(201)
+
+    # create duplicate door
+    create_response = client.post("/doors/", json=payload)
+    assert_that(409).described_as(
+        "Duplicate door creation should return status code 409"
+    ).is_equal_to(create_response.status_code)
+    
+    assert_that(DoorManagementReason.DOOR_ALREADY_EXISTS).described_as(
+        "Duplicate door creation should return reaso: Door already exists"
+    ).is_equal_to(create_response.json()["detail"]["reason"])
+    
+    
+    

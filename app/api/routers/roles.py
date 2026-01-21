@@ -15,8 +15,13 @@ router = APIRouter(
     tags=["Roles"],
 )
 
-@router.post("/", response_model=RoleResponse, status_code=status.HTTP_201_CREATED,
-             responses={status.HTTP_409_CONFLICT: {"description": "Role already exists"}})
+@router.post("/", response_model=RoleResponse, 
+             status_code=status.HTTP_201_CREATED,
+             responses={
+                 status.HTTP_409_CONFLICT: {
+                     "description": "Role already exists"
+                    }
+                })
 def create_role(
     payload: RoleCreate,
     db: Session = Depends(get_db_session)
@@ -46,7 +51,10 @@ def create_role(
     return role
     
 @router.get("/{role_id}", response_model=RoleResponse, 
-            responses={status.HTTP_404_NOT_FOUND: {"description": "Role not found"}})
+            responses={
+                status.HTTP_404_NOT_FOUND: {
+                    "description": "Role not found"}
+                })
 def get_role(
     role_id: int,
     db: Session = Depends(get_db_session)
@@ -75,7 +83,11 @@ def get_role(
 
 
 @router.delete("/{role_id}", status_code=status.HTTP_204_NO_CONTENT,
-               responses={status.HTTP_404_NOT_FOUND: {"description": "Role not found"}})
+               responses={
+                   status.HTTP_404_NOT_FOUND: {
+                       "description": "Role not found"
+                       }
+                    })
 def delete_role(
     role_id: int,
     db: Session = Depends(get_db_session)
