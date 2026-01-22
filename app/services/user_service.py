@@ -26,7 +26,10 @@ class UserService:
 
         Args:
             db (Session): Database session.
-            user_data (UserCreate): Data for creating the user.
+            name: (str): Name for creating user
+            email: (str): email for creating user
+            role_id: (int): role_id for creating user
+            status: (str): Status for creating user
 
         Returns:
             User | str: The created user or a reason string.

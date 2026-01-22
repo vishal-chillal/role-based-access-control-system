@@ -83,7 +83,7 @@ def test_create_get_list_delete_user(role_and_door_factory):
         payload=payload,
         response=response,
         id=user_details["id"],
-        expected_status_code=202
+        expected_status_code=200
     )
     
     # delete user

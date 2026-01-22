@@ -8,7 +8,8 @@ from app.core.constants import (
     RoleManagementReason,
     DoorManagementReason,
     RoleDoorMappingReason,
-    UserManagementReason
+    UserManagementReason,
+    AccessCardManagementReason
 )
 
 ACCESS_REASON_TO_HTTP_STATUS = {
@@ -40,5 +41,10 @@ USER_REASON_TO_HTTP_STATUS = {
     UserManagementReason.USER_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
     RoleManagementReason.ROLE_NOT_FOUND: status.HTTP_404_NOT_FOUND,
     UserManagementReason.INVALID_STATUS: status.HTTP_400_BAD_REQUEST,
+    UserManagementReason.USER_NOT_FOUND: status.HTTP_404_NOT_FOUND,
+}
+
+ACCESS_CARD_TO_HTTPS_STATUS = {
+    AccessCardManagementReason.CARD_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
     UserManagementReason.USER_NOT_FOUND: status.HTTP_404_NOT_FOUND,
 }
