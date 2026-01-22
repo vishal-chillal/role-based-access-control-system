@@ -80,7 +80,7 @@ class AccessCardService:
             logger.warning(
                 "Access card retrieval failed:"
 "access card with id [%d] not found", access_card_id)
-            return AccessCardManagementReason.ACCESSCARD_NOT_FOUND
+            return AccessCardManagementReason.CARD_NOT_FOUND
         logger.info("Access Card retrieved successfully: id=%d, user_id=%d",
                     access_card.id, access_card.user_id)
         return access_card
@@ -127,7 +127,7 @@ class AccessCardService:
             logger.warning(
                 "Access card deletion failed: Card with id [%d] not found",
                 access_card_id)
-            return AccessCardManagementReason.ACCESSCARD_NOT_FOUND
+            return AccessCardManagementReason.CARD_NOT_FOUND
         db.delete(access_card)
         db.commit()
         logger.info(
@@ -155,7 +155,7 @@ class AccessCardService:
         access_card = db.query(AccessCard).filter(
             AccessCard.id == access_card_id).first()
         if not access_card:
-            return AccessCardManagementReason.ACCESSCARD_NOT_FOUND
+            return AccessCardManagementReason.CARD_NOT_FOUND
         
         if state_data == True:
             # get user details, chech if user status is active or not

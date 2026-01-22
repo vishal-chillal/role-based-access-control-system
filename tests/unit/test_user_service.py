@@ -22,7 +22,6 @@ from app.core.constants import (
     UserStatus,
 )
 from app.models.user import User
-from app.models.role import Role
 from assertpy import assert_that
 from tests.factories.user_factory import build_user_payload
 
@@ -31,7 +30,7 @@ def helper_validate_function(response, user_data):
     Helper function to validate the responcse, comparing with user data 
     """
     assert_that(response).described_as(
-        "Response user should not be None").is_not_none()
+        "Response user should not be string").is_type_of(User)
     assert_that(user_data["name"]).described_as(
         "Name should match").is_equal_to(response.name)
     assert_that(user_data["email"]).described_as(
@@ -121,29 +120,21 @@ def test_delete_user(db_session: Session, role_and_door_factory):
     user_data["status"] = UserStatus.TERMINATED
     helper_validate_function(response=retrieved_user, user_data=user_data)
 
-def test_list_users(db_session: Session, role_and_door_factory):
+def test_list_users(db_session: Session, user_factory):
     """Test listing of users"""
     # get old users
-    response = UserService.list_users(db=db_session)
+    response = UserService.list_users(db=db_session, limit=20)
     old_user_count = len(response)
-    
-    user_create_resp, user_data = helper_factory_function(
-        db_session, "test_list_user_1_", role_and_door_factory
-    )
-    # validate 
-    helper_validate_function(response=user_create_resp, user_data=user_data)
-    user_create_resp, user_data = helper_factory_function(
-        db_session, "test_list_user_2_", role_and_door_factory
-    )
-    helper_validate_function(response=user_create_resp, user_data=user_data)
+
+    users = user_factory(users=2, prefix="test_user_list_")
+    print(len(users),users[0].name,"asdadada")
  
-    # listing of users   
-    response = UserService.list_users(db=db_session)
+    # listing of users after new user creation
+    response = UserService.list_users(db=db_session, limit=20)
     assert_that(len(response)).described_as(
-        f"Total users listed should be {2 + old_user_count}"
+        f"Total users listed should be {len(users) + old_user_count}"
     ).is_equal_to(2+old_user_count)
-    
-    
+
     
 # ------------------------ Negative Tests ------------------------------ #
 
