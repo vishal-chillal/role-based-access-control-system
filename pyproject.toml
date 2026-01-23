@@ -1,0 +1,93 @@
+[tool.black]
+line-length = 80
+target-version = ["py313"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.mypy_cache
+  | \.pytest_cache
+  | \.venv
+  | venv
+  | build
+  | dist
+  | migrations/versions
+)/
+'''
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --strict-markers --disable-warnings"
+testpaths = [
+  "tests/unit",
+  "tests/integration",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = [
+  "*/tests/*",
+  "*/migrations/*",
+  "*/__init__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+skip_covered = true
+
+[tool.ruff]
+line-length = 80
+target-version = "py313"
+
+# What to lint
+select = [
+  "E",    # pycodestyle errors
+  "F",    # pyflakes
+  "I",    # isort (import sorting)
+  "B",    # flake8-bugbear
+  "UP",   # pyupgrade
+  "C4",   # unnecessary comprehensions
+  "SIM",  # simplify code
+]
+
+# What NOT to enforce (practical for FastAPI projects)
+ignore = [
+  "B008",  # function calls in FastAPI dependencies
+  "E501",  # handled by Black
+]
+
+exclude = [
+  ".git",
+  ".venv",
+  "venv",
+  "build",
+  "dist",
+  "migrations/versions",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+
+# Practical strictness (not painful)
+disallow_untyped_defs = false
+check_untyped_defs = true
+ignore_missing_imports = true
+
+# SQLAlchemy / Pydantic friendliness
+plugins = [
+  "sqlalchemy.ext.mypy.plugin"
+]
+
+exclude = [
+  "migrations/",
+  "tests/",
+  "venv/",
+]
