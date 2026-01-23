@@ -59,7 +59,9 @@ def create_access_card(
         )
     return access_card
     
-@router.get("/{access_card_id}", response_model=AccessCardResponse, 
+@router.get("/{access_card_id}",
+            status_code=status.HTTP_200_OK,
+            response_model=AccessCardResponse, 
             responses={
                 status.HTTP_404_NOT_FOUND: {
                     "description": "Card not found"}
