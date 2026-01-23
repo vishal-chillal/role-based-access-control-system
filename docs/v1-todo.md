@@ -43,10 +43,10 @@
 - [x] Implement role APIs
 - [x] Implement door APIs
 - [x] Implement user APIs
-- [ ] Implement access card APIs
+- [x] Implement access card APIs
 - [x] Central HTTP status mapping
 - [x] Consistent error response structure
-- [ ] Input validation edge cases
+- [x] Input validation edge cases
 
 ## Phase 5 – Testing [ ]
 
@@ -57,8 +57,9 @@
 - [x] Factory-based test data creation
 - [x] Reliable teardown & cleanup strategy
 - [x] Integration tests for User APIs
-- [ ] Integration tests for Access card APIs
+- [x] Integration tests for Access card APIs
 - [ ] E2E tests for full access flow
+- [ ] Negative E2E scenarios
 - [x] Add pytest-cov coverage reporting
 - [ ] Parallel-safe test execution (future)
 
