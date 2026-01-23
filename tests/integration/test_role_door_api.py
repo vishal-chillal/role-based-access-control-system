@@ -30,7 +30,7 @@ def test_assigning_list_revoke_role_door_api(role_and_door_factory):
     door_id_2 = doors[1]
 
     # Assign door to role
-    response = client.post(f"/roles/{role_id}/doors/{door_id}")
+    response = client.post(f"/api/v1/roles/{role_id}/doors/{door_id}")
     assert_that(201).described_as(
         "Assign door to role API should return 201").is_equal_to(
             response.status_code)
@@ -39,7 +39,7 @@ def test_assigning_list_revoke_role_door_api(role_and_door_factory):
             RoleDoorMappingReason.MAPPING_GRANTED)
 
     # List doors for role
-    response = client.get(f"/roles/{role_id}/doors")
+    response = client.get(f"/api/v1/roles/{role_id}/doors")
     assert_that(200).described_as(
         "List doors for role API should return 200").is_equal_to(
             response.status_code)
@@ -50,13 +50,13 @@ def test_assigning_list_revoke_role_door_api(role_and_door_factory):
         "Listed door id should match assigned door id").is_equal_to(door_id)
 
     # Assign second door to role
-    response = client.post(f"/roles/{role_id}/doors/{door_id_2}")
+    response = client.post(f"/api/v1/roles/{role_id}/doors/{door_id_2}")
     assert_that(201).described_as(
         "Assign second door to role API should return 201").is_equal_to(
             response.status_code)
 
     # List doors for role again
-    response = client.get(f"/roles/{role_id}/doors")
+    response = client.get(f"/api/v1/roles/{role_id}/doors")
     assert_that(200).described_as(
         "List doors for role API after second assignment should return 200"
     ).is_equal_to(response.status_code)
@@ -68,13 +68,13 @@ def test_assigning_list_revoke_role_door_api(role_and_door_factory):
     ).contains(door_id, door_id_2)
 
     # Revoke first door from role
-    response = client.delete(f"/roles/{role_id}/doors/{door_id}")
+    response = client.delete(f"/api/v1/roles/{role_id}/doors/{door_id}")
     assert_that(200).described_as(
         "Revoke door from role API should return 200").is_equal_to(
             response.status_code)
 
     # Verify revocation by listing again
-    response = client.get(f"/roles/{role_id}/doors")
+    response = client.get(f"/api/v1/roles/{role_id}/doors")
     assert_that(200).described_as(
         "List doors for role after revocation should return 200").is_equal_to(
             response.status_code)
@@ -105,7 +105,7 @@ def test_invalid_entity(role_and_door_factory, operation):
     if operation == "CREATE":
         invalid_role_id = 9999999
         # Assign door to role
-        response = client.post(f"/roles/{invalid_role_id}/doors/{door_id}")
+        response = client.post(f"/api/v1/roles/{invalid_role_id}/doors/{door_id}")
         
         assert_that(404).described_as(
             "Role door mapping creation should give 404 for invalid role"
@@ -117,7 +117,7 @@ def test_invalid_entity(role_and_door_factory, operation):
     elif operation == "DELETE":
         invalid_role_id = 9999999
         # Assign door to role
-        response = client.delete(f"/roles/{invalid_role_id}/doors/{door_id}")
+        response = client.delete(f"/api/v1/roles/{invalid_role_id}/doors/{door_id}")
         
         assert_that(404).described_as(
             "Role door mapping creation should give 404 for invalid role"
@@ -129,7 +129,7 @@ def test_invalid_entity(role_and_door_factory, operation):
     elif operation == "LIST":
         invalid_role_id = 9999999
         # Assign door to role
-        response = client.get(f"/roles/{invalid_role_id}/doors/")
+        response = client.get(f"/api/v1/roles/{invalid_role_id}/doors/")
         
         assert_that(404).described_as(
             "Role door mapping creation should give 404 for invalid role"

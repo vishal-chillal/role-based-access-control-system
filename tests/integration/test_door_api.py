@@ -18,7 +18,7 @@ def test_create_get_list_delete_door():
         "floor": 3,
         "is_restricted": False
     }
-    create_response = client.post("/doors/", json=payload)
+    create_response = client.post("/api/v1/doors/", json=payload)
     assert_that(create_response.status_code).described_as(
         "Door creation should return status code 201").is_equal_to(201)
     door_id = create_response.json()["id"]
@@ -31,7 +31,7 @@ def test_create_get_list_delete_door():
             payload["is_restricted"])
     
     # Retrieve the created door
-    get_response = client.get(f"/doors/{door_id}")
+    get_response = client.get(f"/api/v1/doors/{door_id}")
     assert_that(get_response.status_code).described_as(
         "Retrieving door should return status code 200").is_equal_to(200)
     data = get_response.json()
@@ -46,7 +46,7 @@ def test_create_get_list_delete_door():
             payload["is_restricted"])
 
     # list all doors and check if the created door is in the list
-    list_response = client.get("/doors/")
+    list_response = client.get("/api/v1/doors/")
     assert_that(list_response.status_code).described_as(
         "Listing doors should return status code 200").is_equal_to(200)
     doors = list_response.json()
@@ -54,12 +54,12 @@ def test_create_get_list_delete_door():
         "Created door should be in the list of doors").is_true()
     
     # Finally, delete the created door
-    delete_response = client.delete(f"/doors/{door_id}")
+    delete_response = client.delete(f"/api/v1/doors/{door_id}")
     assert_that(delete_response.status_code).described_as(
         "Deleting door should return status code 204").is_equal_to(204)
 
     # Verify the door has been deleted
-    get_after_delete_resp = client.get(f"/doors/{door_id}")
+    get_after_delete_resp = client.get(f"/api/v1/doors/{door_id}")
     assert_that(get_after_delete_resp.status_code).described_as(
         "Retrieving deleted door, expected status code 404").is_equal_to(404)
     assert_that(get_after_delete_resp.json()["detail"]["reason"]).described_as(
@@ -69,7 +69,7 @@ def test_create_get_list_delete_door():
 def test_get_nonexistent_door():
     """Test retrieving a door that does not exist."""
     non_existent_door_id = 99999
-    response = client.get(f"/doors/{non_existent_door_id}")
+    response = client.get(f"/api/v1/doors/{non_existent_door_id}")
     assert_that(response.status_code).described_as(
         "Retrieving non-existent door, expected status code 404"
         ).is_equal_to(404)
@@ -80,7 +80,7 @@ def test_get_nonexistent_door():
 def test_delete_nonexistent_door():
     """Test deleting a door that does not exist."""
     non_existent_door_id = 99999
-    response = client.delete(f"/doors/{non_existent_door_id}")
+    response = client.delete(f"/api/v1/doors/{non_existent_door_id}")
     assert_that(response.status_code).described_as(
         "Deleting non-existent door, expected status code 404"
         ).is_equal_to(404)
@@ -96,12 +96,12 @@ def test_duplicate_door_creation():
         "floor": 3,
         "is_restricted": False
     }
-    create_response = client.post("/doors/", json=payload)
+    create_response = client.post("/api/v1/doors/", json=payload)
     assert_that(create_response.status_code).described_as(
         "Door creation should return status code 201").is_equal_to(201)
 
     # create duplicate door
-    create_response = client.post("/doors/", json=payload)
+    create_response = client.post("/api/v1/doors/", json=payload)
     assert_that(409).described_as(
         "Duplicate door creation should return status code 409"
     ).is_equal_to(create_response.status_code)
