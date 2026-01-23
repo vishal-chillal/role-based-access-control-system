@@ -1,5 +1,9 @@
 # v1 Database Schema – Pure Role-Based Access Control (RBAC)
-# Tables
+
+**Status**: Complete for v1  
+**Last Updated**: January 2026
+
+## Tables
 
 ## 1.roles 
 Defines what access level a user has
@@ -101,4 +105,13 @@ Access is granted if:
 - Each user has exactly one role in v1
 - Each user can have only one active access card
 - Time-based or conditional access is out of scope for v1
+
+---
+
+## Related Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) – System design and components
+- [ROADMAP.md](ROADMAP.md) – v2-v4 schema evolution
+- [v1-api-endpoints.md](v1-api-endpoints.md) – API reference
+- [v1-todo.md](v1-todo.md) – Implementation checklist
 

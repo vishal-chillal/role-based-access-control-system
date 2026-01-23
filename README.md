@@ -1,71 +1,225 @@
-# Role-Based Access Control System (Office Access Management)
+# 🔐 Office Access Control System (RBAC)
+
+> A production-grade REST API for managing physical access control using role-based access control (RBAC). Built with FastAPI, PostgreSQL, and SQLAlchemy.
 
 ## 📌 Problem Statement
-Design and implement a REST API-based system to manage physical access
-control in an office using access cards and door readers.
+
+Design and implement a REST API-based system to manage physical access control in an office using access cards and door readers.
 
 The system allows administrators to:
 - Create users and assign access cards
-- Define doors across multiple floors
-- Group users and doors
-- Control who can access which doors
-- Add or revoke access dynamically
+- Define doors across multiple floors  
+- Assign roles and control access permissions
+- Grant or revoke access dynamically
+- Check access in real-time before opening doors
 
-## 🏢 Office Layout
-- Floor 1: Main Gate, Back Gate, HR Room, Coffee Room, Admin Room
-- Floor 2: Main Gate, Back Gate, Terrace Gate, Finance Room, Server Room
+## ✅ Version 1 Status
 
-## 👥 User Types
-- Admin
-- HR
-- Management Staff
-- Employees (Intern / Full-time)
-- Contractors (Cleaning, Catering)
+**Status**: Complete and production-ready  
+**API Version**: v1 - Pure RBAC  
+**Test Coverage**: Comprehensive unit and integration tests
 
-## 🎯 Key Use Cases
-- Grant access when a new user joins
-- Revoke access when a user leaves
-- Upgrade access beyond default role permissions
-- Centralized admin control
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for v1 system design.
 
 ---
 
-## 🧱 Design Evolution (Versioned Approach)
+## 🏢 Office Access Model
 
-### v1 – Pure RBAC
-- User → Role → Doors
-- Simple role-based access control
+**Users** → **Roles** → **Doors**
 
-### v2 – RBAC + Groups
-- User Groups and Door Groups
-- Flexible access assignments
-
-### v3 – RBAC + ABAC
-- Attribute-based access (department, floor, time)
-
-### v4 – Policy Engine
-- Central policy evaluation for access decisions
+- **Users**: With unique access cards and status (active/inactive/terminated)
+- **Roles**: Define access permissions (admin, hr, employee, etc.)
+- **Doors**: Across floors with restriction levels
+- **Access Control**: Real-time check based on card, user status, and role permissions
 
 ---
 
-## 🛠 Tech Stack (Planned)
-- Python
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-- JWT Authentication
+## 🛠 Tech Stack
+
+- **Framework**: FastAPI with Python 3.13
+- **Database**: PostgreSQL with SQLAlchemy ORM
+- **Migrations**: Alembic for database versioning
+- **Testing**: pytest with assertpy assertions
+- **Code Quality**: Type hints, docstrings, comprehensive documentation
 
 ---
 
-## 📈 Goal of This Project
-- Demonstrate clean system design
-- Show evolution of access control models
-- Build interview-ready, production-grade REST APIs
+## 🚀 Quick Start
 
-## Getting Started
-
+### Prerequisites
 ```bash
-./scripts/setup_env.sh
-uvicorn app.main:app --reload
-python -m scripts.seed_data
+python3 --version  # 3.9+
+pip install -r requirements.txt
 ```
+
+### Setup & Run
+```bash
+# 1. Setup environment
+./scripts/setup_env.sh
+
+# 2. Initialize database
+alembic upgrade head
+
+# 3. Seed test data (optional)
+python -m scripts.seed_data
+
+# 4. Start server
+uvicorn app.main:app --reload
+```
+
+### Run Tests
+```bash
+
+# Unit tests only
+pytest tests/unit/ -v
+
+# Integration tests only
+pytest tests/integration/ -v
+
+# With coverage
+pytest tests/ --cov=app --cov-report=html
+```
+
+---
+
+## 📖 Documentation
+
+| Doc | Purpose |
+|-----|---------|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute to this project |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | v1 System design and components |
+| [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) | Testing guide and best practices |
+| [docs/v1-api-endpoints.md](docs/v1-api-endpoints.md) | Complete API reference |
+| [docs/v1-db-schema.md](docs/v1-db-schema.md) | Database schema and relationships |
+
+---
+
+## 🧱 Design Evolution (Roadmap)
+
+### v1 – Pure RBAC ✅ (Current)
+- User → Role → Doors
+- Role-based access control with status management
+
+### v2 – RBAC + Groups (Planned)
+- User Groups and Door Groups
+- Flexible group-based access assignments
+
+### v3 – RBAC + ABAC (Planned)
+- Attribute-based access (department, floor, time-based)
+- Dynamic policy evaluation
+
+### v4 – Policy Engine (Planned)
+- Centralized policy evaluation engine
+- Advanced rule-based access control
+
+---
+
+## 📁 Project Structure
+
+```
+fast_rbac/
+├── app/
+│   ├── main.py              # FastAPI application entry point
+│   ├── api/routers/         # API endpoint routes
+│   ├── models/              # SQLAlchemy ORM models
+│   ├── schemas/             # Pydantic validation schemas
+│   ├── services/            # Business logic layer
+│   ├── core/
+│   │   ├── config.py        # Application configuration
+│   │   ├── constants.py     # Enums and constants
+│   │   └── logging.py       # Logging setup
+│   └── db/
+│       └── session.py       # Database session management
+│
+├── tests/
+│   ├── factories/           # Test data generators
+│   ├── unit/                # Service layer tests
+│   └── integration/         # API endpoint tests
+│
+├── migrations/              # Database migration scripts
+└── docs/                    # Documentation
+```
+
+---
+
+## 🔑 Key Features
+
+- ✅ REST API with FastAPI
+- ✅ Role-based access control (RBAC)
+- ✅ Real-time access checking
+- ✅ User status management (active/inactive/terminated)
+- ✅ Access card tracking
+- ✅ Comprehensive error handling
+- ✅ Production-ready test suite
+- ✅ Database migrations with Alembic
+- ✅ Clean architecture with service layer
+- ✅ Type hints and comprehensive docstrings
+
+---
+
+## 📊 API Endpoints
+
+### Roles
+- `POST /api/v1/roles/` - Create role
+- `GET /api/v1/roles/` - List roles
+- `GET /api/v1/roles/{role_id}` - Get role details
+- `DELETE /api/v1/roles/{role_id}` - Delete role
+
+### Users
+- `POST /api/v1/users/` - Create user
+- `GET /api/v1/users/` - List users
+- `GET /api/v1/users/{user_id}` - Get user details
+- `PATCH /api/v1/users/{user_id}/status` - Update user status
+- `DELETE /api/v1/users/{user_id}` - Terminate user
+
+### Doors
+- `POST /api/v1/doors/` - Create door
+- `GET /api/v1/doors/` - List doors
+- `GET /api/v1/doors/{door_id}` - Get door details
+- `DELETE /api/v1/doors/{door_id}` - Delete door
+
+### Access Cards
+- `POST /api/v1/access-cards/` - Create access card
+- `GET /api/v1/access-cards/` - List cards
+- `GET /api/v1/access-cards/{card_id}` - Get card details
+- `PATCH /api/v1/access-cards/{card_id}/state` - Update card state
+- `DELETE /api/v1/access-cards/{card_id}` - Delete card
+
+### Role-Door Mapping
+- `POST /api/v1/roles/{role_id}/doors/{door_id}` - Grant role access to door
+- `GET /api/v1/roles/{role_id}/doors` - List doors for role
+- `DELETE /api/v1/roles/{role_id}/doors/{door_id}` - Revoke access
+
+### Access Control
+- `POST /api/v1/access/check` - Check if card can access door
+
+See [docs/v1-api-endpoints.md](docs/v1-api-endpoints.md) for full API documentation.
+
+---
+
+## 🧪 Testing
+
+The project includes comprehensive test coverage:
+
+- **Unit Tests**: Service layer logic testing (~50+ tests)
+- **Integration Tests**: API endpoint testing (~40+ tests)
+- **Test Factories**: Reusable test data generation
+- **Fixtures**: Database isolation and transaction rollback
+
+See [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for testing guide.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on:
+- Code style guidelines
+- Commit message conventions
+- Testing requirements
+- Pull request process
+
+---
+
+## 📝 License
+
+This project is open source and available under the MIT License.
