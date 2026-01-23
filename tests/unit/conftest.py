@@ -1,6 +1,28 @@
 """
-Pytest fixtures for database and services (UNIT TESTS ONLY)
+Pytest fixtures for unit testing with database isolation.
+
+This module provides fixtures for unit tests that interact with services
+directly using a real database. It includes:
+
+1. Database fixtures:
+   - test_engine: Creates test database engine for session scope
+   - db_session: Provides transactional database session with automatic rollback
+
+2. Factory fixtures:
+   - role_and_door_factory: Create roles and doors via service layer
+   - user_factory: Create users via service layer
+   - access_card_factory: Create access cards via service layer
+
+All factories interact with service layer directly (no HTTP), allowing
+isolated service unit testing. Database transactions are rolled back after
+each test to ensure test isolation.
+
+Usage:
+    def test_something(db_session, role_and_door_factory):
+        roles, doors = role_and_door_factory(roles=2, doors=3)
+        assert len(roles) == 2
 """
+
 import os
 import pytest
 from sqlalchemy import create_engine
@@ -20,7 +42,20 @@ from tests.factories.access_card_factory import build_access_card_payload
 @pytest.fixture(scope="session")
 def test_engine():
     """
-    Create a new database engine for testing.
+    Create a test database engine for the test session.
+
+    Creates a fresh database engine using DATABASE_URL environment variable.
+    Creates all tables based on ORM models, then cleans up after session.
+
+    Returns:
+        Engine: SQLAlchemy engine connected to test database.
+
+    Raises:
+        RuntimeError: If DATABASE_URL environment variable is not set.
+
+    Note:
+        Fixture has session scope, so database is only created once per
+        test session. Individual tests get isolated sessions via db_session fixture.
     """
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
@@ -37,11 +72,25 @@ def test_engine():
 @pytest.fixture()
 def db_session(test_engine):
     """
-    Create a new database session for a test.
+    Provide a transactional database session for a single test.
+
+    Creates a new connection and transaction for each test. The transaction
+    is automatically rolled back after the test completes, ensuring test
+    isolation and no data leakage between tests.
+
+    Args:
+        test_engine: Engine fixture from test_engine.
+
+    Yields:
+        Session: SQLAlchemy session connected to test database.
+
+    Note:
+        Each test gets a fresh session with automatic rollback. This ensures
+        tests do not affect each other's data.
     """
     connection = test_engine.connect()
     transaction = connection.begin()
-    
+
     Session = sessionmaker(bind=test_engine)
     session = Session()
     try:
@@ -57,28 +106,42 @@ def db_session(test_engine):
 @pytest.fixture()
 def role_and_door_factory(db_session):
     """
-    Factory fixture to create roles and/or doors.
-    Returns a function that can be called to create roles and doors.
-    Usage:
-        roles, doors = role_and_door_factory(roles=2, doors=3, prefix="test_")
+    Factory fixture to create roles and doors via service layer.
+
+    Creates roles and doors by calling service methods directly, bypassing
+    HTTP layer. Allows isolated unit testing of service layer.
+
     Returns:
-        tuple: (list of Role instances, list of Door instances)
+        callable: Factory function with signature:
+            _factory(roles=0, doors=0, prefix="unit_test_") -> tuple
+
+    Example:
+        >>> def test_something(db_session, role_and_door_factory):
+        ...     roles, doors = role_and_door_factory(roles=2, doors=3)
+        ...     assert len(roles) == 2
+        ...     assert roles[0].name.startswith("unit_test_")
     """
 
     def _factory_create(roles: int = 0,
                         doors: int = 0,
                         prefix: str = "unit_test_"):
         """
-        Create specified number of roles and doors with a given prefix.
+        Internal factory function to create roles and doors.
+
         Args:
-            roles (int): Number of roles to create.
-            doors (int): Number of doors to create.
+            roles (int): Number of roles to create via RoleService.create_role.
+                        Defaults to 0.
+            doors (int): Number of doors to create via DoorService.create_door.
+                        Defaults to 0.
             prefix (str): Prefix for the names of roles and doors.
+                         Defaults to "unit_test_".
+
         Returns:
             tuple: (list of Role instances, list of Door instances)
         """
         role_list = []
         door_list = []
+
         for _ in range(roles):
             payload = build_role_payload(prefix)
             role_list.append(
@@ -92,17 +155,27 @@ def role_and_door_factory(db_session):
             )
 
         return role_list, door_list
+
     return _factory_create
-        
+
 
 @pytest.fixture()
 def user_factory(db_session, role_and_door_factory):
     """
-    Factory fixture to create users.
-    
-    Usage:
-        users = user_factory(users=3)
-        users = user_factory(users=2, role_id=existing_role_id)
+    Factory fixture to create users via service layer.
+
+    Creates users by calling UserService methods directly. Automatically
+    creates a role if not provided.
+
+    Returns:
+        callable: Factory function with signature:
+            _factory(users=0, prefix="unit_test_", role_id=None) -> list
+
+    Example:
+        >>> def test_something(db_session, user_factory):
+        ...     users = user_factory(users=3, prefix="test_")
+        ...     assert len(users) == 3
+        ...     assert users[0].role_id is not None
     """
 
     def _factory_create(
@@ -111,13 +184,19 @@ def user_factory(db_session, role_and_door_factory):
         role_id: int | None = None,
     ):
         """
-        Create specific number of users with given prefix using role id.
+        Internal factory function to create users.
+
         Args:
-            users (int): Number of users to create.
-            prefix (str): Prefix for the names of users and role(if role id is not passed)
-            role_id (int): Role ID to be used in the user creation.
+            users (int): Number of users to create via UserService.create_user.
+                        Defaults to 0.
+            prefix (str): Prefix for the names of users and auto-created roles.
+                         Defaults to "unit_test_".
+            role_id (int | None): Role ID to assign to users. If None,
+                                 creates a new role automatically.
+                                 Defaults to None.
+
         Returns:
-            List of users
+            list: List of created User instances.
         """
         created_users = []
 
@@ -144,11 +223,20 @@ def user_factory(db_session, role_and_door_factory):
 @pytest.fixture()
 def access_card_factory(db_session, user_factory):
     """
-    Factory fixture to create access cards.
+    Factory fixture to create access cards via service layer.
 
-    Usage:
-        cards = access_card_factory(cards=2)
-        cards = access_card_factory(cards=1, user_id=user.id)
+    Creates access cards by calling AccessCardService methods directly.
+    Automatically creates a user if not provided.
+
+    Returns:
+        callable: Factory function with signature:
+            _factory(cards=0, prefix="unit_test_", user_id=None, is_active=True) -> tuple
+
+    Example:
+        >>> def test_something(db_session, access_card_factory):
+        ...     cards, user_id = access_card_factory(cards=2, is_active=True)
+        ...     assert len(cards) == 2
+        ...     assert cards[0].user_id == user_id
     """
 
     def _factory_create(
@@ -157,6 +245,24 @@ def access_card_factory(db_session, user_factory):
         user_id: int | None = None,
         is_active: bool = True,
     ):
+        """
+        Internal factory function to create access cards.
+
+        Args:
+            cards (int): Number of access cards to create via
+                        AccessCardService.create_access_card.
+                        Defaults to 0.
+            prefix (str): Prefix for naming test resources.
+                         Defaults to "unit_test_".
+            user_id (int | None): User ID to assign cards to. If None,
+                                 creates a new user automatically.
+                                 Defaults to None.
+            is_active (bool): Whether the cards should be active.
+                             Defaults to True.
+
+        Returns:
+            tuple: (list of created AccessCard instances, associated user_id)
+        """
         created_cards = []
 
         # Create user automatically if not provided
@@ -185,4 +291,3 @@ def access_card_factory(db_session, user_factory):
         return created_cards, user_id_local
 
     return _factory_create
-
