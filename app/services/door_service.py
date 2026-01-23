@@ -16,25 +16,31 @@ class DoorService:
     """Service class for managing doors."""
 
     @staticmethod
-    def create_door(db: Session, name: str, floor: int, is_restricted: bool = False):
+    def create_door(
+        db: Session,
+        name: str,
+        floor: int,
+        is_restricted: bool = False
+    ) -> Door | str:
         """
         Create a new door in the database.
 
         Args:
-            db (Session): Database session.
-            name (str): Name of the door.
-            floor (int): Floor number where the door is located.
-            is_restricted (bool): Indicates if the door is restricted access.
+            db: Database session.
+            name: Display name of the door.
+            floor: Floor number where the door is located.
+            is_restricted: Whether this is a restricted access door (default: False).
 
         Returns:
-            Door | str: The created door or a reason string if creation failed.
+            The created Door instance, or DOOR_ALREADY_EXISTS error reason string.
         """
         logger.info("Door creation initiated: name=%s, floor=%d", name, floor)
         existing_door = db.query(Door).filter(Door.name == name).first()
         if existing_door:
-            err_msg = f"Door creation failed: door \
-with name [{name}] already exists"
-            logger.warning(err_msg)
+            logger.warning(
+                "Door creation failed: door with name [%s] already exists",
+                name
+            )
             return DoorManagementReason.DOOR_ALREADY_EXISTS
         new_door = Door(
             name=name,
@@ -44,22 +50,27 @@ with name [{name}] already exists"
         db.add(new_door)
         db.commit()
         db.refresh(new_door)
-        success_msg = f"Door created successfully: \
-id={new_door.id}, name={new_door.name}"
-        logger.info(success_msg)
+        logger.info(
+            "Door created successfully: id=%d, name=%s",
+            new_door.id,
+            new_door.name
+        )
         return new_door
     
     @staticmethod
-    def get_door_by_id(db: Session, door_id: int) -> Door | str:
+    def get_door_by_id(
+        db: Session,
+        door_id: int
+    ) -> Door | str:
         """
         Retrieve a door by its ID.
 
         Args:
-            db (Session): Database session.
-            door_id (int): ID of the door.
+            db: Database session.
+            door_id: ID of the door to retrieve.
 
         Returns:
-            Door | str: The door if found, else a reason string.
+            The Door instance if found, or DOOR_NOT_FOUND error reason string.
         """
         logger.info("Door retrieval initiated: id=%d", door_id)
         door = db.query(Door).filter(Door.id == door_id).first()
@@ -70,16 +81,19 @@ id={new_door.id}, name={new_door.name}"
         return door
     
     @staticmethod
-    def delete_door(db: Session, door_id: int) -> bool | str:
+    def delete_door(
+        db: Session,
+        door_id: int
+    ) -> bool | str:
         """
         Delete a door by its ID.
 
         Args:
-            db (Session): Database session.
-            door_id (int): ID of the door.
+            db: Database session.
+            door_id: ID of the door to delete.
 
         Returns:
-            bool | str: True if deletion was successful, else a reason string.
+            True if deletion was successful, or DOOR_NOT_FOUND error reason string.
         """
         logger.info("Door deletion initiated: id=%d", door_id)
         door = db.query(Door).filter(Door.id == door_id).first()
@@ -92,17 +106,21 @@ id={new_door.id}, name={new_door.name}"
         return True
     
     @staticmethod
-    def list_doors(db: Session, limit: int = 10, offset: int = 0) -> list[Door]:
+    def list_doors(
+        db: Session,
+        limit: int = 10,
+        offset: int = 0
+    ) -> list[Door]:
         """
-        List all doors in the database.
+        List all doors in the database with pagination.
 
         Args:
-            db (Session): Database session.
-            limit (int): Maximum number of doors to return.
-            offset (int): Number of doors to skip before starting to collect the result set.
+            db: Database session.
+            limit: Maximum number of doors to return (default: 10).
+            offset: Number of doors to skip for pagination (default: 0).
 
         Returns:
-            list[Door]: List of all doors.
+            List of Door instances, paginated according to limit and offset.
         """
         logger.info("Listing all doors")
         # handle negative limit and offset

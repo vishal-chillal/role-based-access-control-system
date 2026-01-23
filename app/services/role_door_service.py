@@ -17,19 +17,24 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 class RoleDoorMappingService:
-    """Service class for managing role-door mappings."""
+    """Service class for managing role-door access mappings."""
+
     @staticmethod
-    def assign_door_to_role(db: Session, role_id: int, door_id:int):
+    def assign_door_to_role(
+        db: Session,
+        role_id: int,
+        door_id: int
+    ) -> str:
         """
-        Assign a door to a role.
+        Assign a door to a role (grant role access to door).
 
         Args:
-            db (Session): Database session.
-            role_id (int): ID of the role.
-            door_id (int): ID of the door.
+            db: Database session.
+            role_id: ID of the role to grant access.
+            door_id: ID of the door to grant access to.
 
         Returns:
-            RoleDoorAccess | str: The created mapping or a reason string.
+            Reason string indicating result (MAPPING_GRANTED or error reason).
         """
         logger.info("Assigning door to role initiated: role_id=%d, door_id=%d",
                     role_id, door_id)
@@ -69,16 +74,21 @@ class RoleDoorMappingService:
         return RoleDoorMappingReason.MAPPING_GRANTED
     
     @staticmethod
-    def revoke_door_from_role(db: Session, role_id: int, door_id:int):
+    def revoke_door_from_role(
+        db: Session,
+        role_id: int,
+        door_id: int
+    ) -> str:
         """
-        Revoke a door from a role.
-        
+        Revoke a door from a role (deny role access to door).
+
         Args:
-            db (Session): Database session.
-            role_id (int): ID of the role.
-            door_id (int): ID of the door.
+            db: Database session.
+            role_id: ID of the role to revoke access from.
+            door_id: ID of the door to revoke access from.
+
         Returns:
-            str: Reason string indicating the result.
+            Reason string indicating result (MAPPING_REVOKED or error reason).
         """
         logger.info("Revoking door from role initiated:"
                     " role_id=%d, door_id=%d", role_id, door_id)
@@ -113,15 +123,19 @@ class RoleDoorMappingService:
         return RoleDoorMappingReason.MAPPING_NOT_FOUND
 
     @staticmethod
-    def list_doors_for_role(db: Session, role_id: int):
+    def list_doors_for_role(
+        db: Session,
+        role_id: int
+    ) -> list[RoleDoorAccess] | str:
         """
         List all doors assigned to a role.
-        
+
         Args:
-            db (Session): Database session.
-            role_id (int): ID of the role.
+            db: Database session.
+            role_id: ID of the role to get accessible doors for.
+
         Returns:
-            list[Door] | str: List of doors or a reason string.
+            List of RoleDoorAccess mappings for the role, or ROLE_NOT_FOUND error reason string.
         """
         
         logger.info("Listing doors for role initiated: role_id=%d", role_id)
