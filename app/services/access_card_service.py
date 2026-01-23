@@ -19,19 +19,24 @@ class AccessCardService:
     """Service class for access card management."""
 
     @staticmethod
-    def create_access_card(db: Session, card_uid: str,
-                          user_id: int, is_active: bool) -> AccessCard | str:
+    def create_access_card(
+        db: Session,
+        card_uid: str,
+        user_id: int,
+        is_active: bool
+    ) -> AccessCard | str:
         """
         Create a new access card in the database.
 
         Args:
-            db (Session): Database session.
-            card_uid (str): Unique string for creating access card.
-            user_id (int): User id for creating access card.
-            is_active (bool): Boolean flag for status of access card. 
+            db: Database session.
+            card_uid: Unique identifier string for the access card.
+            user_id: ID of the user to assign the access card to.
+            is_active: Whether the access card is initially active.
 
         Returns:
-            AccessCard | str: The created access card or a reason string.
+            The created AccessCard instance, or an error reason string if creation fails.
+            Possible error reasons: CARD_ALREADY_EXISTS, USER_NOT_FOUND, INVALID_STATUS.
         """
         logger.info("AccessCard creation initiated: user_id=%s, card_uid=%s",
                 user_id, card_uid)
@@ -62,16 +67,18 @@ class AccessCardService:
     
     @staticmethod
     def get_access_card_by_id(
-        db: Session, access_card_id: int) -> AccessCard | str:
+        db: Session,
+        access_card_id: int
+    ) -> AccessCard | str:
         """
-        Retrieve an access card by their ID.
+        Retrieve an access card by its ID.
 
         Args:
-            db (Session): Database session.
-            access_card_id (int): ID of the access_card.
+            db: Database session.
+            access_card_id: ID of the access card to retrieve.
 
         Returns:
-            AccessCard | str: The access card if found, else a reason string.
+            The AccessCard instance if found, or CARD_NOT_FOUND error reason string.
         """
         logger.info("Access card retrieval initiated: id=%d", access_card_id)
         access_card = db.query(
@@ -87,16 +94,20 @@ class AccessCardService:
     
     @staticmethod
     def list_access_cards(
-        db: Session, limit: int = 10, offset: int = 0) -> list[AccessCard]:
+        db: Session,
+        limit: int = 10,
+        offset: int = 0
+    ) -> list[AccessCard]:
         """
-        List all access cards in the database.
+        List all access cards in the database with pagination.
 
         Args:
-            db (Session): Database session.
-            limit (int): Maximum number of access cards to return.
-            offset (int): Number of access cards to skip.
+            db: Database session.
+            limit: Maximum number of access cards to return (default: 10).
+            offset: Number of access cards to skip for pagination (default: 0).
+
         Returns:
-            list[AccessCard]: List of all access cards.
+            List of AccessCard instances, paginated according to limit and offset.
         """
         logger.info("Listing all access cards")
         
@@ -109,16 +120,19 @@ class AccessCardService:
         return access_cards
     
     @staticmethod
-    def delete_access_card(db: Session, access_card_id: int) -> bool | str:
+    def delete_access_card(
+        db: Session,
+        access_card_id: int
+    ) -> bool | str:
         """
-        Delete an access card by their ID.
+        Delete an access card by its ID.
 
         Args:
-            db (Session): Database session.
-            access_card_id (int): ID of the access card to delete.
+            db: Database session.
+            access_card_id: ID of the access card to delete.
 
         Returns:
-            bool | str: True if deletion was successful, else a reason string.
+            True if deletion was successful, or CARD_NOT_FOUND error reason string.
         """
         logger.info("Access card deletion initiated: id=%d", access_card_id)
         access_card = db.query(AccessCard).filter(
@@ -131,23 +145,28 @@ class AccessCardService:
         db.delete(access_card)
         db.commit()
         logger.info(
-            "Access card :id=%d for user id:user_id=%s deleted successfully",
+            "Access card deleted successfully: id=%d, user_id=%d",
             access_card.id, access_card.user_id)
         return True
         
     
     @staticmethod
-    def update_access_card_state(db: Session,
-                           access_card_id: int,
-                           state_data) -> AccessCard | str:
+    def update_access_card_state(
+        db: Session,
+        access_card_id: int,
+        state_data: bool
+    ) -> AccessCard | str:
         """
         Update the active state of an access card.
+
         Args:
-            db (Session): Database session.
-            access_card_id (int): ID of the access card to update.
-            state_data (bool): New state of access card.
+            db: Database session.
+            access_card_id: ID of the access card to update.
+            state_data: New active state (True/False) for the access card.
+
         Returns:
-            AccessCard | str: The updated access card or a reason string.
+            The updated AccessCard instance, or an error reason string if update fails.
+            Possible error reasons: CARD_NOT_FOUND, USER_NOT_FOUND, INVALID_STATUS.
         """
         logger.info("Access card state update initiated: id=%d, new_status=%s",
                     access_card_id, state_data)
@@ -157,14 +176,14 @@ class AccessCardService:
         if not access_card:
             return AccessCardManagementReason.CARD_NOT_FOUND
         
-        if state_data == True:
-            # get user details, chech if user status is active or not
+        if state_data:
+            # Get user details and check if user status is active
             user = db.query(User).filter(User.id == access_card.user_id).first()
 
             if not user:
                 return UserManagementReason.USER_NOT_FOUND
-            
-            # Card activation of a terminated/inactive user is not allowed
+
+            # Card activation is not allowed for terminated or inactive users
             if user.status in (UserStatus.TERMINATED, UserStatus.INACTIVE):
                 return UserManagementReason.INVALID_STATUS
                     

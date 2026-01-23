@@ -61,29 +61,29 @@ def test_create_get_list_update_delete_access_card(
     card_id = access_card["id"]
 
     # Get access card
-    response = client.get(f"/access-cards/{card_id}")
+    response = client.get(f"/api/v1/access-cards/{card_id}")
     assert_that(response.status_code).is_equal_to(200)
     assert_that(response.json()["id"]).is_equal_to(card_id)
 
     # List access cards
-    response = client.get("/access-cards/")
+    response = client.get("/api/v1/access-cards/")
     assert_that(response.status_code).is_equal_to(200)
     assert_that(len(response.json())).is_greater_than_or_equal_to(1)
 
     # Update access card state
     response = client.patch(
-        f"/access-cards/{card_id}/state",
+        f"/api/v1/access-cards/{card_id}/state",
         json={"is_active": False},
     )
     assert_that(response.status_code).is_equal_to(200)
     assert_that(response.json()["is_active"]).is_false()
 
     # Delete access card
-    response = client.delete(f"/access-cards/{card_id}")
+    response = client.delete(f"/api/v1/access-cards/{card_id}")
     assert_that(response.status_code).is_equal_to(204)
 
     # Verify deletion
-    response = client.get(f"/access-cards/{card_id}")
+    response = client.get(f"/api/v1/access-cards/{card_id}")
     assert_that(response.status_code).is_equal_to(404)
     assert_that(
         response.json()["detail"]["reason"]
@@ -116,7 +116,7 @@ def test_access_card_negative_cases(
 
     # Duplicate card UID
     response = client.post(
-        "/access-cards/",
+        "/api/v1/access-cards/",
         json={
             "card_uid": card["card_uid"],
             "user_id": user_id,
@@ -130,7 +130,7 @@ def test_access_card_negative_cases(
 
     # Invalid user ID
     response = client.post(
-        "/access-cards/",
+        "/api/v1/access-cards/",
         json={
             "card_uid": "invalid-user-card",
             "user_id": 999999,
@@ -144,13 +144,13 @@ def test_access_card_negative_cases(
 
     # Deactivate user → activate card should fail
     response = client.patch(
-        f"/users/{user_id}/status",
+        f"/api/v1/users/{user_id}/status",
         json={"status": UserStatus.INACTIVE},
     )
     assert_that(response.status_code).is_equal_to(200)
 
     response = client.patch(
-        f"/access-cards/{card['id']}/state",
+        f"/api/v1/access-cards/{card['id']}/state",
         json={"is_active": True},
     )
     assert_that(response.status_code).is_equal_to(400)

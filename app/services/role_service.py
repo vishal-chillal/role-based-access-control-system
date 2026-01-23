@@ -14,15 +14,21 @@ class RoleService:
     """Service class for managing roles."""
 
     @staticmethod
-    def create_role(db: Session, name: str, description: str | None):
+    def create_role(
+        db: Session,
+        name: str,
+        description: str | None
+    ) -> Role | str:
         """
         Create a new role in the database.
 
         Args:
-            db (Session): Database session.
-            name (str): Name of the role.
-            description (str, optional): Description of the role.
+            db: Database session.
+            name: Unique name of the role.
+            description: Optional description of the role's purpose.
 
+        Returns:
+            The created Role instance, or ROLE_ALREADY_EXISTS error reason string.
         """
         logger.info("Role creation initiated: name=%s", name)
         existing_role = db.query(Role).filter(Role.name == name).first()
@@ -40,16 +46,19 @@ class RoleService:
         return new_role
     
     @staticmethod
-    def get_role_by_id(db: Session, role_id: int) -> Role | str:
+    def get_role_by_id(
+        db: Session,
+        role_id: int
+    ) -> Role | str:
         """
         Retrieve a role by its ID.
 
         Args:
-            db (Session): Database session.
-            role_id (int): ID of the role.
+            db: Database session.
+            role_id: ID of the role to retrieve.
 
         Returns:
-            Role | str: The role if found, else a reason string.
+            The Role instance if found, or ROLE_NOT_FOUND error reason string.
         """
         logger.info("Role retrieval initiated: id=%d", role_id)
         role = db.query(Role).filter(Role.id == role_id).first()
@@ -60,16 +69,19 @@ class RoleService:
         return role
     
     @staticmethod
-    def delete_role(db: Session, role_id: int) -> bool | str:
+    def delete_role(
+        db: Session,
+        role_id: int
+    ) -> bool | str:
         """
         Delete a role by its ID.
 
         Args:
-            db (Session): Database session.
-            role_id (int): ID of the role to delete.
+            db: Database session.
+            role_id: ID of the role to delete.
 
         Returns:
-            bool | str: True if deletion was successful, else a reason string.
+            True if deletion was successful, or ROLE_NOT_FOUND error reason string.
         """
         logger.info("Role deletion initiated: id=%d", role_id)
         role = db.query(Role).filter(Role.id == role_id).first()
@@ -83,16 +95,21 @@ class RoleService:
     
     
     @staticmethod
-    def list_roles(db: Session, limit: int = 10, offset: int = 0) -> list[Role]:
+    def list_roles(
+        db: Session,
+        limit: int = 10,
+        offset: int = 0
+    ) -> list[Role]:
         """
-        List all roles in the database.
+        List all roles in the database with pagination.
 
         Args:
-            db (Session): Database session.
-            limit (int): Maximum number of roles to return.
-            offset (int): Number of roles to skip before starting to collect the result set.
+            db: Database session.
+            limit: Maximum number of roles to return (default: 10).
+            offset: Number of roles to skip for pagination (default: 0).
+
         Returns:
-            list[Role]: List of all roles.
+            List of Role instances, paginated according to limit and offset.
         """
         logger.info("Listing all roles")
         # handle negative limit and offset

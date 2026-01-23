@@ -1,10 +1,20 @@
 """
 Unit tests for the Access Control Service.
-- Testing access granted and denied scenarios.
-- Testing various reasons for access denial.
-"""
-from assertpy import assert_that
 
+Tests the core access control logic that determines whether a user can
+access a specific door based on:
+- Card validity and active status
+- User active status
+- Role-to-door access mappings
+
+Test Coverage:
+    - Access granted when all conditions are met
+    - Access denied for invalid or inactive cards
+    - Access denied for inactive users
+    - Access denied when role has no door access
+"""
+
+from assertpy import assert_that
 from app.services.access_control_service import AccessControlService
 from app.core.constants import AccessDecisionReason
 from app.models.role_door_access import RoleDoorAccess
@@ -16,7 +26,22 @@ from app.models.door import Door
 
 
 def setup_valid_access(db: Session) -> tuple[str, int]:
-    """Setup valid access scenario and return card UID and door ID."""
+    """
+    Setup a valid access scenario with all required mappings.
+
+    Creates a complete setup with:
+    - A role (Admin)
+    - A door (Server Room)
+    - A user with the role
+    - An active access card for the user
+    - A mapping granting the role access to the door
+
+    Args:
+        db: SQLAlchemy database session.
+
+    Returns:
+        tuple: (card_uid, door_id) for accessing check_access method.
+    """
     role = Role(name="Admin", description="Administrator with full access")
     db.add(role)
     db.flush()
@@ -39,13 +64,24 @@ def setup_valid_access(db: Session) -> tuple[str, int]:
 
     role_door_access = RoleDoorAccess(role_id=role.id, door_id=door.id)
     db.add(role_door_access)
-    
+
     db.commit()
     return card.card_uid, door.id
 
 
 def test_access_granted(db_session: Session):
-    """Test access granted scenario."""
+    """
+    Test access granted for valid card, active user, and valid mapping.
+
+    Verifies that access is granted when:
+    - Card exists and is active
+    - User is active
+    - Role has access to the door
+
+    Expected:
+        - access_granted: True
+        - reason: ACCESS_GRANTED
+    """
     card_uid, door_id = setup_valid_access(db_session)
     access_granted, reason = AccessControlService.check_access(
         db=db_session, card_uid=card_uid, door_id=door_id)
@@ -58,7 +94,16 @@ def test_access_granted(db_session: Session):
 
 
 def test_invalid_card(db_session: Session):
-    """Test invalid card scenario."""
+    """
+    Test access denied for non-existent card UID.
+
+    Verifies that access is denied when using a card UID that doesn't exist
+    in the system.
+
+    Expected:
+        - access_granted: False
+        - reason: INVALID_OR_INACTIVE_CARD
+    """
     access_granted, reason = AccessControlService.check_access(
         db=db_session, card_uid="invalid-card-uid", door_id=1)
 
@@ -68,12 +113,21 @@ def test_invalid_card(db_session: Session):
         "Reason should be INVALID_OR_INACTIVE_CARD").is_equal_to(
             AccessDecisionReason.INVALID_OR_INACTIVE_CARD)
 
+
 def test_inactive_user(db_session: Session):
-    """Test inactive user scenario."""
+    """
+    Test access denied when user is inactive or terminated.
+
+    Verifies that access is denied even with a valid card if the user's
+    status is not active (e.g., terminated).
+
+    Expected:
+        - access_granted: False
+        - reason: INACTIVE_USER
+    """
     role = Role(name="Employee", description="Regular employee with basic access")
     db_session.add(role)
     db_session.flush()
-
 
     user = User(
         name="janedoe",
@@ -100,8 +154,18 @@ def test_inactive_user(db_session: Session):
         "Reason should be INACTIVE_USER").is_equal_to(
             AccessDecisionReason.INACTIVE_USER)
 
+
 def test_role_has_no_access(db_session: Session):
-    """Test role has no access scenario."""
+    """
+    Test access denied when role lacks door access mapping.
+
+    Verifies that access is denied when the user's role is not mapped
+    to the requested door, regardless of card and user status.
+
+    Expected:
+        - access_granted: False
+        - reason: ROLE_HAS_NO_ACCESS
+    """
     role = Role(name="Intern", description="Intern with minimal access")
     db_session.add(role)
     db_session.flush()
@@ -130,4 +194,3 @@ def test_role_has_no_access(db_session: Session):
     assert_that(reason).described_as(
         "Reason should be ROLE_HAS_NO_ACCESS").is_equal_to(
             AccessDecisionReason.ROLE_HAS_NO_ACCESS)
-

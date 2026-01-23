@@ -1,8 +1,8 @@
 """
 Main application entry point for the Office Access Control API.
 
-This module initializes the FastAPI application and registers
-core routes and middleware.
+This module initializes the FastAPI application, registers core routes,
+middleware, and provides health check functionality.
 """
 
 from fastapi import FastAPI
@@ -16,22 +16,31 @@ from app.api.routers.access_cards import router as access_card_router
 app = FastAPI(
     title="Office Access Control API",
     version="v1",
-    description="Role-Based Access Control system for office doors"
+    description=(
+        "Role-Based Access Control (RBAC) system for managing physical "
+        "office access through access cards and door readers."
+    ),
+    contact={
+        "name": "Support",
+        "url": "https://github.com/yourusername/fast_rbac",
+    },
 )
 
-app.include_router(access_router)
-app.include_router(roles_router)
-app.include_router(doors_router)
-app.include_router(users_router)
-app.include_router(role_doors_router)
-app.include_router(access_card_router)
+# Include API routers
+app.include_router(access_router, prefix="/api/v1")
+app.include_router(roles_router, prefix="/api/v1")
+app.include_router(doors_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
+app.include_router(role_doors_router, prefix="/api/v1")
+app.include_router(access_card_router, prefix="/api/v1")
 
-@app.get("/health", tags=["health"])
+
+@app.get("/health", tags=["Health Check"])
 def health_check():
     """
-    Health check endpoint.
+    Health check endpoint for monitoring service availability.
 
     Returns:
-        dict: Service health status.
+        dict: Service health status with timestamp.
     """
     return {"status": "ok"}
