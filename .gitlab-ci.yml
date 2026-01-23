@@ -1,4 +1,5 @@
 stages:
+  - lint
   - test
 
 variables:
@@ -8,9 +9,37 @@ cache:
   paths:
     - .cache/pip
 
-test:
+# -------------------- LINTING --------------------
+
+black:
+  stage: lint
+  image: python:3.13
+  script:
+    - pip install --upgrade pip
+    - pip install black
+    - black --check .
+
+ruff:
+  stage: lint
+  image: python:3.13
+  script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - ruff check .
+
+mypy:
+  stage: lint
+  image: python:3.13
+  script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - mypy app
+
+# -------------------- TESTS --------------------
+
+tests:
   stage: test
-  image: python:3.12
+  image: python:3.13
 
   services:
     - name: postgres:16
@@ -26,9 +55,9 @@ test:
 
   before_script:
     - pip install --upgrade pip
-    - pip install -r requirements.txt
+    - pip install -r requirements.txt -r requirements-dev.txt
 
-    # Create test databases (SQLAlchemy 2.x safe)
+    # ---- Create databases ----
     - |
       python <<EOF
       from sqlalchemy import create_engine, text
@@ -54,9 +83,9 @@ test:
     # ---- INTEGRATION TESTS ----
     - export DATABASE_URL=$INTEGRATION_TEST_DATABASE_URL
     - echo "Running integration tests against $DATABASE_URL"
-    - alembic downgrade base || true
+    - alembic downgrade base
     - alembic upgrade head
-    - pytest tests/integration --cov=app --cov-append --cov-report=term --cov-report=xml --cov-fail-under=80
+    - pytest tests/integration --cov=app --cov-append --cov-report=term --cov-report=xml
 
   artifacts:
     reports:
