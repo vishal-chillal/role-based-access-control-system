@@ -1,26 +1,78 @@
 """
-Schema definations for access card management API.
+Schema definitions for access card management API.
+
+Provides Pydantic models for validating access card requests
+and responses throughout the system.
 """
 
 from pydantic import BaseModel, Field
 
+
 class AccessCardCreate(BaseModel):
-    """Request schema for creating a new access card entry."""
-    
-    card_uid: str = Field(..., description="Unique id for card", len=100)
-    user_id: int = Field(..., description="ID of the user assigned to the card")
+    """Request schema for creating a new access card.
+
+    Attributes:
+        card_uid: Unique RFID/NFC identifier for the physical access card.
+        user_id: ID of the user to assign this card to.
+        is_active: Whether the card is initially active (default: False).
+    """
+
+    card_uid: str = Field(
+        ...,
+        description="Unique RFID/NFC identifier",
+        min_length=1,
+        max_length=100
+    )
+    user_id: int = Field(
+        ...,
+        description="ID of the user to assign this card to",
+        gt=0
+    )
     is_active: bool = Field(
-        False, description="Indicates if the state of access card")
-    
+        False,
+        description="Whether the card is initially active"
+    )
+
+
 class AccessCardResponse(BaseModel):
-    """Response schema for access card imformation."""
-    id: int = Field(..., description="Unique identifier of the user")
-    card_uid: str = Field(..., description="Unique id for card", len=100)
-    user_id: int = Field(..., description="ID of the user assigned to the card")
+    """Response schema for access card information.
+
+    Attributes:
+        id: Unique identifier of the access card.
+        card_uid: Unique RFID/NFC identifier for the physical access card.
+        user_id: ID of the user this card is assigned to.
+        is_active: Whether the card is currently active.
+    """
+
+    id: int = Field(
+        ...,
+        description="Unique identifier of the access card"
+    )
+    card_uid: str = Field(
+        ...,
+        description="Unique RFID/NFC identifier",
+        min_length=1,
+        max_length=100
+    )
+    user_id: int = Field(
+        ...,
+        description="ID of the user assigned to this card",
+        gt=0
+    )
     is_active: bool = Field(
-        False, description="Indicates if the state of access card")
+        ...,
+        description="Whether the card is currently active"
+    )
+
 
 class AccessCardStatusUpdate(BaseModel):
-    """Request schema for updating status of access card."""
+    """Request schema for updating access card active status.
+
+    Attributes:
+        is_active: New active state for the access card (True/False).
+    """
+
     is_active: bool = Field(
-        False, description="Indicates if the state of access card")
+        ...,
+        description="New active state for the access card"
+    )
