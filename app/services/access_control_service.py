@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.models.access_card import AccessCard
 from app.models.user import User
 from app.models.role_door_access import RoleDoorAccess
-from app.core.constants import AccessDecisionReason
+from app.core.constants import AccessDecisionReason, UserStatus
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -30,7 +30,8 @@ class AccessControlService:
         Returns:
             tuple[bool, str]: Access granted status and message.
         """
-        logger.info("Access check initiated: card_uid=%s, door_id=%s", card_uid, door_id)
+        logger.info("Access check initiated: card_uid=%s, door_id=%s",
+                    card_uid, door_id)
         
         card = db.query(AccessCard).filter(AccessCard.card_uid == card_uid).first()
         if not card:
@@ -38,8 +39,9 @@ class AccessControlService:
             return False, AccessDecisionReason.INVALID_OR_INACTIVE_CARD
  
         user = db.query(User).filter(User.id == card.user_id).first()
-        if not user or not user.status == "active":
-            logger.warning("Access denied: user inactive for card [%s]", card_uid)
+        if not user or not user.status == UserStatus.ACTIVE:
+            logger.warning("Access denied: user inactive for card [%s]",
+                           card_uid)
             return False, AccessDecisionReason.INACTIVE_USER
 
         role_access = db.query(RoleDoorAccess).filter(

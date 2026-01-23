@@ -145,7 +145,7 @@ def deactivate_user(
     return result
 
 @router.patch("/{user_id}/status", response_model=UserResponse,
-              status_code=status.HTTP_202_ACCEPTED,
+              status_code=status.HTTP_200_OK,
               responses={
                   status.HTTP_404_NOT_FOUND: {
                       "description": "User not found"

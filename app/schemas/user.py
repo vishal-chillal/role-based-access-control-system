@@ -11,10 +11,8 @@ class UserCreate(BaseModel):
     name: str = Field(..., 
                           description="Name of the user",
                           min_length=3, max_length=50)
-    email: EmailStr = Field(...,
-                       description="Email address of the user")
-    role_id: int = Field(...,
-                         description="ID of the role assigned to the user")
+    email: EmailStr = Field(..., description="Email address of the user")
+    role_id: int = Field(..., description="ID of the role assigned to the user")
     status: UserStatus = Field(UserStatus.ACTIVE,
                                 description="Status of the user")
 

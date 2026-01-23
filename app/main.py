@@ -11,6 +11,7 @@ from app.api.routers.access import router as access_router
 from app.api.routers.roles import router as roles_router
 from app.api.routers.doors import router as doors_router
 from app.api.routers.role_doors import router as role_doors_router
+from app.api.routers.access_cards import router as access_card_router
 
 app = FastAPI(
     title="Office Access Control API",
@@ -23,6 +24,7 @@ app.include_router(roles_router)
 app.include_router(doors_router)
 app.include_router(users_router)
 app.include_router(role_doors_router)
+app.include_router(access_card_router)
 
 @app.get("/health", tags=["health"])
 def health_check():

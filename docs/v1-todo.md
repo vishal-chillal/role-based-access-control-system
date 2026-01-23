@@ -31,7 +31,7 @@
 - [x] Implement role management service
 - [x] Implement door management service
 - [x] Implement role–door access service
-- [ ] Implement user management service
+- [x] Implement user management service
 - [x] Implement access-check logic (core)
 - [x] Centralized structured logging
 - [x] Log access decisions with reasons
@@ -42,7 +42,7 @@
 - [x] Implement access check API
 - [x] Implement role APIs
 - [x] Implement door APIs
-- [ ] Implement user APIs
+- [x] Implement user APIs
 - [ ] Implement access card APIs
 - [x] Central HTTP status mapping
 - [x] Consistent error response structure
@@ -56,10 +56,10 @@
 - [x] Separate unit and integration databases
 - [x] Factory-based test data creation
 - [x] Reliable teardown & cleanup strategy
-- [ ] Integration tests for User APIs
+- [x] Integration tests for User APIs
 - [ ] Integration tests for Access card APIs
 - [ ] E2E tests for full access flow
-- [ ] Add pytest-cov coverage reporting
+- [x] Add pytest-cov coverage reporting
 - [ ] Parallel-safe test execution (future)
 
 ## Phase 6 – Containerization & Deployment [ ]
