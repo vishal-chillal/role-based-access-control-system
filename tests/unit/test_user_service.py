@@ -1,18 +1,20 @@
 """
-Unit tests for user service.
-- create user with valid role
-- update user status
-- get user by ID
-- terminate user
+Unit tests for user service layer.
 
-- create user with invalid role
-- create duplicate user (email)
-- get non-existent user
-- delete non-existent user
-- update invalid status
-- update status of non-existent user
+Tests the business logic for user management operations:
+- Create users with valid roles
+- Update user status
+- Retrieve users by ID
+- Terminate users
+- Handle errors: invalid roles, duplicates, non-existent users
+- Validate status transitions
 
+Test Categories:
+- Success cases: valid operations complete correctly
+- Error cases: invalid inputs are handled properly
+- Edge cases: boundary conditions and state transitions
 """
+
 import pytest
 from sqlalchemy.orm import Session
 from app.services.user_service import UserService
@@ -27,7 +29,17 @@ from tests.factories.user_factory import build_user_payload
 
 def helper_validate_function(response, user_data):
     """
-    Helper function to validate the responcse, comparing with user data 
+    Helper function to validate user creation response against input data.
+
+    Compares response fields with original user data to ensure correctness
+    of user creation.
+
+    Args:
+        response: The created User object or error string.
+        user_data: Original user creation data (dict).
+
+    Raises:
+        AssertionError: If any field doesn't match expected value.
     """
     assert_that(response).described_as(
         "Response user should not be string").is_type_of(User)
@@ -42,8 +54,20 @@ def helper_validate_function(response, user_data):
     
     
 
-def helper_factory_function(db_session:Session, prefix:str, role_and_door_factory):
-    """Helper function to create role and user"""
+def helper_factory_function(db_session: Session, prefix: str, role_and_door_factory):
+    """
+    Helper function to create test role for user service tests.
+
+    Creates a test role using the provided factory to use in user creation tests.
+
+    Args:
+        db_session: SQLAlchemy database session.
+        prefix: Prefix for test resource names.
+        role_and_door_factory: Factory fixture to create roles and doors.
+
+    Returns:
+        tuple: (role_id, role_object) from factory creation.
+    """
     role, _ = role_and_door_factory(
         roles=1, doors=0, prefix="test_create_user_")
 
