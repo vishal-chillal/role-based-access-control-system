@@ -18,19 +18,13 @@ class DoorCreate(BaseModel):
     """
 
     name: str = Field(
-        ...,
-        description="Name of the door",
-        min_length=1,
-        max_length=100
+        ..., description="Name of the door", min_length=1, max_length=100
     )
     floor: int = Field(
-        ...,
-        description="Floor number where the door is located",
-        ge=1
+        ..., description="Floor number where the door is located", ge=1
     )
     is_restricted: bool = Field(
-        False,
-        description="Whether this is a restricted access door"
+        False, description="Whether this is a restricted access door"
     )
 
 
@@ -44,22 +38,13 @@ class DoorResponse(BaseModel):
         is_restricted: Whether this is a restricted access door.
     """
 
-    id: int = Field(
-        ...,
-        description="Unique identifier of the door"
-    )
+    id: int = Field(..., description="Unique identifier of the door")
     name: str = Field(
-        ...,
-        description="Name of the door",
-        min_length=1,
-        max_length=100
+        ..., description="Name of the door", min_length=1, max_length=100
     )
     floor: int = Field(
-        ...,
-        description="Floor number where the door is located",
-        ge=1
+        ..., description="Floor number where the door is located", ge=1
     )
     is_restricted: bool = Field(
-        ...,
-        description="Whether this is a restricted access door"
+        ..., description="Whether this is a restricted access door"
     )
