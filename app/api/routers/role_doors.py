@@ -2,14 +2,13 @@
 API router for role-door mapping operations.
 """
 
-from typing import Any
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db_session
 from app.api.http_status_mapper import ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS
 from app.core.constants import RoleDoorMappingReason
+from app.schemas.door import DoorResponse
 from app.services.role_door_service import RoleDoorMappingService
 
 router = APIRouter(
@@ -78,12 +77,13 @@ def revoke_door_from_role(
 
 @router.get(
     "/{role_id}/doors",
+    response_model=list[DoorResponse],
     status_code=status.HTTP_200_OK,
     responses={status.HTTP_404_NOT_FOUND: {"description": "Role not found"}},
 )
 def list_doors_for_role(
     role_id: int, db: Session = Depends(get_db_session)
-) -> Any:
+) -> list[DoorResponse]:
     """
     Endpoint to list all doors assigned to a role.
 
@@ -95,9 +95,13 @@ def list_doors_for_role(
         list[Door]: List of doors assigned to the role.
     """
 
-    doors = RoleDoorMappingService.list_doors_for_role(db=db, role_id=role_id)
-    if isinstance(doors, str):
-        status_code = ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS[doors]
-        raise HTTPException(status_code=status_code, detail={"reason": doors})
+    door_list = RoleDoorMappingService.list_doors_for_role(
+        db=db, role_id=role_id
+    )
+    if isinstance(door_list, str):
+        status_code = ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS[door_list]
+        raise HTTPException(
+            status_code=status_code, detail={"reason": door_list}
+        )
 
-    return doors
+    return [DoorResponse.model_validate(door) for door in door_list]

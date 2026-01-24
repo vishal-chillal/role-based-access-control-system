@@ -143,18 +143,16 @@ class RoleDoorMappingService:
         return RoleDoorMappingReason.MAPPING_NOT_FOUND
 
     @staticmethod
-    def list_doors_for_role(
-        db: Session, role_id: int
-    ) -> list[RoleDoorAccess] | str:
+    def list_doors_for_role(db: Session, role_id: int) -> list[int] | str:
         """
-        List all doors assigned to a role.
+        List all door id assigned to a role.
 
         Args:
             db: Database session.
             role_id: ID of the role to get accessible doors for.
 
         Returns:
-            List of RoleDoorAccess mappings for the role, or ROLE_NOT_FOUND error reason string.
+            List of door id mapped to the role, or ROLE_NOT_FOUND error reason string.
         """
 
         logger.info("Listing doors for role initiated: role_id=%d", role_id)
@@ -179,4 +177,4 @@ class RoleDoorMappingService:
             role_id,
             len(mappings),
         )
-        return mappings
+        return [mapping.door_id for mapping in mappings]
