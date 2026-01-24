@@ -5,7 +5,7 @@ Provides Pydantic models for validating access card requests
 and responses throughout the system.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AccessCardCreate(BaseModel):
@@ -21,16 +21,13 @@ class AccessCardCreate(BaseModel):
         ...,
         description="Unique RFID/NFC identifier",
         min_length=1,
-        max_length=100
+        max_length=100,
     )
     user_id: int = Field(
-        ...,
-        description="ID of the user to assign this card to",
-        gt=0
+        ..., description="ID of the user to assign this card to", gt=0
     )
     is_active: bool = Field(
-        False,
-        description="Whether the card is initially active"
+        False, description="Whether the card is initially active"
     )
 
 
@@ -44,25 +41,20 @@ class AccessCardResponse(BaseModel):
         is_active: Whether the card is currently active.
     """
 
-    id: int = Field(
-        ...,
-        description="Unique identifier of the access card"
-    )
+    id: int = Field(..., description="Unique identifier of the access card")
     card_uid: str = Field(
         ...,
         description="Unique RFID/NFC identifier",
         min_length=1,
-        max_length=100
+        max_length=100,
     )
     user_id: int = Field(
-        ...,
-        description="ID of the user assigned to this card",
-        gt=0
+        ..., description="ID of the user assigned to this card", gt=0
     )
     is_active: bool = Field(
-        ...,
-        description="Whether the card is currently active"
+        ..., description="Whether the card is currently active"
     )
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AccessCardStatusUpdate(BaseModel):
@@ -73,6 +65,5 @@ class AccessCardStatusUpdate(BaseModel):
     """
 
     is_active: bool = Field(
-        ...,
-        description="New active state for the access card"
+        ..., description="New active state for the access card"
     )

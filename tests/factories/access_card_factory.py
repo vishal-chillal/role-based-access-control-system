@@ -12,9 +12,7 @@ import uuid
 
 
 def build_access_card_payload(
-    prefix: str = "test_",
-    user_id: int = 1,
-    is_active: bool = True
+    prefix: str = "test_", user_id: int = 1, is_active: bool = True
 ) -> dict:
     """
     Build a complete access card creation payload.
@@ -51,9 +49,5 @@ def build_access_card_payload(
         raise ValueError("user_id must be a positive integer")
 
     card_uid = f"{prefix}card-" + str(uuid.uuid4())[:30]
-    payload = {
-        "card_uid": card_uid,
-        "user_id": user_id,
-        "is_active": is_active
-    }
+    payload = {"card_uid": card_uid, "user_id": user_id, "is_active": is_active}
     return payload

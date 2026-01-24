@@ -3,13 +3,14 @@ Maps access control service results to HTTP status codes.
 """
 
 from fastapi import status
+
 from app.core.constants import (
+    AccessCardManagementReason,
     AccessDecisionReason,
-    RoleManagementReason,
     DoorManagementReason,
     RoleDoorMappingReason,
+    RoleManagementReason,
     UserManagementReason,
-    AccessCardManagementReason
 )
 
 ACCESS_REASON_TO_HTTP_STATUS = {
@@ -48,5 +49,5 @@ ACCESS_CARD_TO_HTTPS_STATUS = {
     AccessCardManagementReason.CARD_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
     UserManagementReason.USER_NOT_FOUND: status.HTTP_404_NOT_FOUND,
     UserManagementReason.INVALID_STATUS: status.HTTP_400_BAD_REQUEST,
-    AccessCardManagementReason.CARD_NOT_FOUND: status.HTTP_404_NOT_FOUND
+    AccessCardManagementReason.CARD_NOT_FOUND: status.HTTP_404_NOT_FOUND,
 }

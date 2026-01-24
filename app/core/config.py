@@ -21,12 +21,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Office Access Control"
     environment: str = "dev"
-    database_url: str
-
-    class Config:
-        """Pydantic configuration."""
-
-        env_file = ".env"
+    database_url: str | None = None
 
 
 settings = Settings()

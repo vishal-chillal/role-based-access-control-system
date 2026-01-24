@@ -6,25 +6,26 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db_session
-from app.services.role_service import RoleService
-from app.schemas.role import RoleCreate, RoleResponse
 from app.api.http_status_mapper import ROLE_REASON_TO_HTTP_STATUS
+from app.schemas.role import RoleCreate, RoleResponse
+from app.services.role_service import RoleService
 
 router = APIRouter(
     prefix="/roles",
     tags=["Roles"],
 )
 
-@router.post("/", response_model=RoleResponse, 
-             status_code=status.HTTP_201_CREATED,
-             responses={
-                 status.HTTP_409_CONFLICT: {
-                     "description": "Role already exists"
-                    }
-                })
+
+@router.post(
+    "/",
+    response_model=RoleResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {"description": "Role already exists"}
+    },
+)
 def create_role(
-    payload: RoleCreate,
-    db: Session = Depends(get_db_session)
+    payload: RoleCreate, db: Session = Depends(get_db_session)
 ) -> RoleResponse:
     """
     Endpoint to create a new role.
@@ -38,26 +39,21 @@ def create_role(
     """
 
     role = RoleService.create_role(
-        db=db,
-        name=payload.name,
-        description=payload.description
+        db=db, name=payload.name, description=payload.description
     )
     if isinstance(role, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS.get(role)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": role}
-        )
-    return role
-    
-@router.get("/{role_id}", response_model=RoleResponse, 
-            responses={
-                status.HTTP_404_NOT_FOUND: {
-                    "description": "Role not found"}
-                })
+        status_code = ROLE_REASON_TO_HTTP_STATUS[role]
+        raise HTTPException(status_code=status_code, detail={"reason": role})
+    return RoleResponse.model_validate(role)
+
+
+@router.get(
+    "/{role_id}",
+    response_model=RoleResponse,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Role not found"}},
+)
 def get_role(
-    role_id: int,
-    db: Session = Depends(get_db_session)
+    role_id: int, db: Session = Depends(get_db_session)
 ) -> RoleResponse:
     """
     Endpoint to retrieve a role by its ID.
@@ -74,24 +70,17 @@ def get_role(
     """
     role = RoleService.get_role_by_id(db=db, role_id=role_id)
     if isinstance(role, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS.get(role)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": role}
-        )
-    return role
+        status_code = ROLE_REASON_TO_HTTP_STATUS[role]
+        raise HTTPException(status_code=status_code, detail={"reason": role})
+    return RoleResponse.model_validate(role)
 
 
-@router.delete("/{role_id}", status_code=status.HTTP_204_NO_CONTENT,
-               responses={
-                   status.HTTP_404_NOT_FOUND: {
-                       "description": "Role not found"
-                       }
-                    })
-def delete_role(
-    role_id: int,
-    db: Session = Depends(get_db_session)
-) -> None:
+@router.delete(
+    "/{role_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Role not found"}},
+)
+def delete_role(role_id: int, db: Session = Depends(get_db_session)) -> None:
     """
     Endpoint to delete a role by its ID.
 
@@ -102,20 +91,18 @@ def delete_role(
     Raises:
         HTTPException: If the role is not found.
     """
-    result = RoleService.delete_role(db=db, role_id=role_id)
-    if isinstance(result, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS.get(result)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": result}
-        )
+    door = RoleService.delete_role(db=db, role_id=role_id)
+    if isinstance(door, str):
+        status_code = ROLE_REASON_TO_HTTP_STATUS[door]
+        raise HTTPException(status_code=status_code, detail={"reason": door})
     return None
+
 
 @router.get("/", response_model=list[RoleResponse])
 def list_roles(
     limit: int = Query(10, ge=0),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
 ) -> list[RoleResponse]:
     """
     Endpoint to list all roles.
@@ -128,4 +115,5 @@ def list_roles(
     Returns:
         list[RoleResponse]: List of all roles.
     """
-    return RoleService.list_roles(db=db, limit=limit, offset=offset)
+    role_list = RoleService.list_roles(db=db, limit=limit, offset=offset)
+    return [RoleResponse.model_validate(role) for role in role_list]

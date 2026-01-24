@@ -48,7 +48,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for v1 system design.
 
 ### Prerequisites
 ```bash
-python3 --version  # 3.9+
+python3 --version  # 3.13 recommended
 pip install -r requirements.txt
 ```
 
@@ -154,6 +154,10 @@ fast_rbac/
 - ✅ Database migrations with Alembic
 - ✅ Clean architecture with service layer
 - ✅ Type hints and comprehensive docstrings
+- ✅ GitLab CI with enforced coverage (>90%)
+- ✅ Alembic-safe migrations in CI
+- ✅ Isolated unit & integration databases
+- ✅ Deterministic test factories
 
 ---
 

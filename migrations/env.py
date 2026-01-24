@@ -1,11 +1,10 @@
 import os
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, pool
 from alembic import context
+from sqlalchemy import engine_from_config, pool
 
 from app.db.session import Base
-import app.models  # IMPORTANT: loads all models
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -30,6 +29,7 @@ target_metadata = Base.metadata
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
 
+
 def get_database_url() -> str:
     """
     Resolve database URL for Alembic.
@@ -37,10 +37,8 @@ def get_database_url() -> str:
     1. DATABASE_URL env var (CI, tests)
     2. alembic.ini sqlalchemy.url
     """
-    return os.getenv(
-        "DATABASE_URL",
-        config.get_main_option("sqlalchemy.url")
-    )
+    return os.getenv("DATABASE_URL", config.get_main_option("sqlalchemy.url"))
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
@@ -74,12 +72,10 @@ def run_migrations_online() -> None:
 
     """
     connectable = engine_from_config(
-        {
-            "sqlalchemy.url": get_database_url()
-        },
+        {"sqlalchemy.url": get_database_url()},
         prefix="sqlalchemy.",
-        poolclass=pool.NullPool
-        )
+        poolclass=pool.NullPool,
+    )
 
     with connectable.connect() as connection:
         context.configure(

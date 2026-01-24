@@ -6,12 +6,13 @@ middleware, and provides health check functionality.
 """
 
 from fastapi import FastAPI
-from app.api.routers.users import router as users_router
+
 from app.api.routers.access import router as access_router
-from app.api.routers.roles import router as roles_router
+from app.api.routers.access_cards import router as access_card_router
 from app.api.routers.doors import router as doors_router
 from app.api.routers.role_doors import router as role_doors_router
-from app.api.routers.access_cards import router as access_card_router
+from app.api.routers.roles import router as roles_router
+from app.api.routers.users import router as users_router
 
 app = FastAPI(
     title="Office Access Control API",
@@ -36,7 +37,7 @@ app.include_router(access_card_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["Health Check"])
-def health_check():
+def health_check() -> dict[str, str]:
     """
     Health check endpoint for monitoring service availability.
 

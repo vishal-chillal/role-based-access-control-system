@@ -9,13 +9,12 @@ Functions:
 """
 
 import uuid
+
 from app.core.constants import UserStatus
 
 
 def build_user_payload(
-    prefix: str = "test_",
-    role_id: int = 1,
-    status: str = UserStatus.ACTIVE
+    prefix: str = "test_", role_id: int = 1, status: str = UserStatus.ACTIVE
 ) -> dict:
     """
     Build a complete user creation payload.
@@ -59,6 +58,6 @@ def build_user_payload(
         "name": name,
         "email": email,
         "role_id": role_id,
-        "status": status
+        "status": status,
     }
     return payload

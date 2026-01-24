@@ -1,0 +1,13 @@
+# Testing
+pytest
+pytest-cov
+httpx
+assertpy
+
+# Linting / formatting
+ruff
+black
+mypy
+
+# Tooling
+pre-commit

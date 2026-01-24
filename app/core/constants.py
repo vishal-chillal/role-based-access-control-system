@@ -1,7 +1,9 @@
 """
 Application-wide constants.
 """
+
 from enum import Enum
+
 
 class AccessDecisionReason:
     """Reasons for access control decisions."""
@@ -11,18 +13,21 @@ class AccessDecisionReason:
     INACTIVE_USER = "INACTIVE_USER"
     ROLE_HAS_NO_ACCESS = "ROLE_HAS_NO_ACCESS"
 
+
 class RoleManagementReason:
     """Reasons for role management decisions."""
 
     ROLE_ALREADY_EXISTS = "ROLE_ALREADY_EXISTS"
     ROLE_NOT_FOUND = "ROLE_NOT_FOUND"
 
+
 class DoorManagementReason:
     """Reasons for door management decisions."""
 
     DOOR_ALREADY_EXISTS = "DOOR_ALREADY_EXISTS"
     DOOR_NOT_FOUND = "DOOR_NOT_FOUND"
-    
+
+
 class RoleDoorMappingReason:
     """Reasons for role-door mapping decisions."""
 
@@ -30,14 +35,15 @@ class RoleDoorMappingReason:
     MAPPING_NOT_FOUND = "MAPPING_NOT_FOUND"
     MAPPING_REVOKED = "MAPPING_REVOKED"
     MAPPING_GRANTED = "MAPPING_GRANTED"
-    
+
+
 class UserStatus(str, Enum):
     """User status enumeration."""
 
     ACTIVE = "active"
     INACTIVE = "inactive"
     TERMINATED = "terminated"
-    
+
 
 class UserManagementReason:
     """Reasons for user management decisions."""
@@ -47,8 +53,8 @@ class UserManagementReason:
     USER_NOT_FOUND = "USER_NOT_FOUND"
     INVALID_STATUS = "INVALID_STATUS"
 
+
 class AccessCardManagementReason:
     CARD_CREATED = "CARD_CREATED"
     CARD_ALREADY_EXISTS = "CARD_ALREADY_EXISTS"
     CARD_NOT_FOUND = "CARD_NOT_FOUND"
-    

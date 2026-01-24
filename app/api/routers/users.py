@@ -1,35 +1,33 @@
 """
 API router for user management endpoints.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
-from app.api.deps import get_db_session
-from app.services.user_service import UserService
-from app.schemas.user import UserCreate, UserResponse, UserUpdateStatus
 
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_db_session
 from app.api.http_status_mapper import USER_REASON_TO_HTTP_STATUS
+from app.schemas.user import UserCreate, UserResponse, UserUpdateStatus
+from app.services.user_service import UserService
 
 router = APIRouter(
     prefix="/users",
     tags=["Users"],
 )
 
-@router.post("/", response_model=UserResponse,
-             status_code=status.HTTP_201_CREATED,
-             responses={
-                 status.HTTP_409_CONFLICT: {
-                    "description": "User already exists"
-                    },
-                 status.HTTP_404_NOT_FOUND: {
-                    "description": "Role not found"
-                    },
-                    status.HTTP_400_BAD_REQUEST: {
-                    "description": "Invalid user status"
-                    }
-                })
+
+@router.post(
+    "/",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {"description": "User already exists"},
+        status.HTTP_404_NOT_FOUND: {"description": "Role not found"},
+        status.HTTP_400_BAD_REQUEST: {"description": "Invalid user status"},
+    },
+)
 def create_user(
-    payload: UserCreate,
-    db: Session = Depends(get_db_session)
+    payload: UserCreate, db: Session = Depends(get_db_session)
 ) -> UserResponse:
     """
     Endpoint to create a new user.
@@ -47,25 +45,22 @@ def create_user(
         name=payload.name,
         email=payload.email,
         role_id=payload.role_id,
-        status=payload.status
+        status=payload.status,
     )
     if isinstance(user, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(user)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": user}
-        )
-        
-    return user
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
+        raise HTTPException(status_code=status_code, detail={"reason": user})
 
-@router.get("/{user_id}", response_model=UserResponse,
-            responses={
-                status.HTTP_404_NOT_FOUND: {
-                    "description": "User not found"}
-                })
+    return UserResponse.model_validate(user)
+
+
+@router.get(
+    "/{user_id}",
+    response_model=UserResponse,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "User not found"}},
+)
 def get_user(
-    user_id: int,
-    db: Session = Depends(get_db_session)
+    user_id: int, db: Session = Depends(get_db_session)
 ) -> UserResponse:
     """
     Endpoint to retrieve a user by their ID.
@@ -78,23 +73,21 @@ def get_user(
         UserResponse: The retrieved user response.
     """
 
-    user = UserService.get_user_by_id(
-        db=db,
-        user_id=user_id
-    )
+    user = UserService.get_user_by_id(db=db, user_id=user_id)
     if isinstance(user, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(user)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": user}
-        )
-    return user
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
+        raise HTTPException(status_code=status_code, detail={"reason": user})
+    return UserResponse.model_validate(user)
+
 
 @router.get("/", response_model=list[UserResponse])
 def list_users(
-    limit: int = Query(10, ge=1,),
+    limit: int = Query(
+        10,
+        ge=1,
+    ),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
 ) -> list[UserResponse]:
     """
     Endpoint to list users with pagination.
@@ -108,22 +101,18 @@ def list_users(
         list[UserResponse]: List of users.
     """
 
-    users = UserService.list_users(
-        db=db,
-        limit=limit,
-        offset=offset
-    )
-    return users
+    user_list = UserService.list_users(db=db, limit=limit, offset=offset)
+    return [UserResponse.model_validate(user) for user in user_list]
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT,
-                responses={
-                    status.HTTP_404_NOT_FOUND: {
-                        "description": "User not found"
-                    }
-                })
+
+@router.delete(
+    "/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "User not found"}},
+)
 def deactivate_user(
-    user_id: int,
-    db: Session = Depends(get_db_session)) -> None:
+    user_id: int, db: Session = Depends(get_db_session)
+) -> None:
     """
     Endpoint to deactivate a user by their ID.
     Args:
@@ -132,32 +121,26 @@ def deactivate_user(
     Raises:
         HTTPException: If the user is not found or already deactivated.
     """
-    result = UserService.delete_user(
-        db=db,
-        user_id=user_id
-    )
-    if isinstance(result, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(result)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": result}
-        )
-    return result
+    user = UserService.delete_user(db=db, user_id=user_id)
+    if isinstance(user, str):
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
+        raise HTTPException(status_code=status_code, detail={"reason": user})
+    return None
 
-@router.patch("/{user_id}/status", response_model=UserResponse,
-              status_code=status.HTTP_200_OK,
-              responses={
-                  status.HTTP_404_NOT_FOUND: {
-                      "description": "User not found"
-                  },
-                  status.HTTP_400_BAD_REQUEST: {
-                      "description": "Invalid user status"
-                  }
-              })
+
+@router.patch(
+    "/{user_id}/status",
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "User not found"},
+        status.HTTP_400_BAD_REQUEST: {"description": "Invalid user status"},
+    },
+)
 def update_user_status(
     user_id: int,
     payload: UserUpdateStatus,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
 ) -> UserResponse:
     """
     Endpoint to update a user's status.
@@ -172,15 +155,9 @@ def update_user_status(
     """
 
     user = UserService.update_user_status(
-        db=db,
-        user_id=user_id,
-        status_data=payload.status
+        db=db, user_id=user_id, status_data=payload.status
     )
     if isinstance(user, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(user)
-        raise HTTPException(
-            status_code=status_code,
-            detail={"reason": user}
-        )
-    return user
-    
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
+        raise HTTPException(status_code=status_code, detail={"reason": user})
+    return UserResponse.model_validate(user)

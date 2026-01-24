@@ -5,7 +5,7 @@ Provides Pydantic models for validating role requests
 and responses throughout the system.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RoleCreate(BaseModel):
@@ -17,15 +17,10 @@ class RoleCreate(BaseModel):
     """
 
     name: str = Field(
-        ...,
-        description="Unique name of the role",
-        min_length=1,
-        max_length=50
+        ..., description="Unique name of the role", min_length=1, max_length=50
     )
     description: str | None = Field(
-        None,
-        description="Optional description of role purpose",
-        max_length=500
+        None, description="Optional description of role purpose", max_length=500
     )
 
 
@@ -38,18 +33,11 @@ class RoleResponse(BaseModel):
         description: Description of the role's purpose and permissions.
     """
 
-    id: int = Field(
-        ...,
-        description="Unique identifier of the role"
-    )
+    id: int = Field(..., description="Unique identifier of the role")
     name: str = Field(
-        ...,
-        description="Name of the role",
-        min_length=1,
-        max_length=50
+        ..., description="Name of the role", min_length=1, max_length=50
     )
     description: str | None = Field(
-        None,
-        description="Description of role purpose",
-        max_length=500
+        None, description="Description of role purpose", max_length=500
     )
+    model_config = ConfigDict(from_attributes=True)

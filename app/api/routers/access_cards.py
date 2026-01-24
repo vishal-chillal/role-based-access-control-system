@@ -6,33 +6,32 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db_session
-from app.services.access_card_service import AccessCardService
-from app.schemas.access_card import(
-     AccessCardCreate, AccessCardResponse, AccessCardStatusUpdate
-)
 from app.api.http_status_mapper import ACCESS_CARD_TO_HTTPS_STATUS
+from app.schemas.access_card import (
+    AccessCardCreate,
+    AccessCardResponse,
+    AccessCardStatusUpdate,
+)
+from app.services.access_card_service import AccessCardService
 
 router = APIRouter(
     prefix="/access-cards",
     tags=["AccessCards"],
 )
 
-@router.post("/", response_model=AccessCardResponse, 
-             status_code=status.HTTP_201_CREATED,
-             responses={
-                 status.HTTP_409_CONFLICT: {
-                     "description": "Card already exists"
-                    },
-                 status.HTTP_404_NOT_FOUND:{
-                     "description": "User not found"
-                 },
-                 status.HTTP_400_BAD_REQUEST:{
-                     "description": "Invalid user state"
-                 }
-                })
+
+@router.post(
+    "/",
+    response_model=AccessCardResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {"description": "Card already exists"},
+        status.HTTP_404_NOT_FOUND: {"description": "User not found"},
+        status.HTTP_400_BAD_REQUEST: {"description": "Invalid user state"},
+    },
+)
 def create_access_card(
-    payload: AccessCardCreate,
-    db: Session = Depends(get_db_session)
+    payload: AccessCardCreate, db: Session = Depends(get_db_session)
 ) -> AccessCardResponse:
     """
     Endpoint to create a new access card.
@@ -49,26 +48,24 @@ def create_access_card(
         db=db,
         card_uid=payload.card_uid,
         user_id=payload.user_id,
-        is_active=payload.is_active
+        is_active=payload.is_active,
     )
     if isinstance(access_card, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(access_card)
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
-            status_code=status_code,
-            detail={"reason": access_card}
+            status_code=status_code, detail={"reason": access_card}
         )
-    return access_card
-    
-@router.get("/{access_card_id}",
-            status_code=status.HTTP_200_OK,
-            response_model=AccessCardResponse, 
-            responses={
-                status.HTTP_404_NOT_FOUND: {
-                    "description": "Card not found"}
-            })
+    return AccessCardResponse.model_validate(access_card)
+
+
+@router.get(
+    "/{access_card_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=AccessCardResponse,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Card not found"}},
+)
 def get_access_card(
-    access_card_id: int,
-    db: Session = Depends(get_db_session)
+    access_card_id: int, db: Session = Depends(get_db_session)
 ) -> AccessCardResponse:
     """
     Endpoint to retrieve an access card by its ID.
@@ -84,25 +81,23 @@ def get_access_card(
         HTTPException: If the access card is not found.
     """
     access_card = AccessCardService.get_access_card_by_id(
-        db=db, access_card_id=access_card_id)
+        db=db, access_card_id=access_card_id
+    )
     if isinstance(access_card, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(access_card)
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
-            status_code=status_code,
-            detail={"reason": access_card}
+            status_code=status_code, detail={"reason": access_card}
         )
-    return access_card
+    return AccessCardResponse.model_validate(access_card)
 
 
-@router.delete("/{access_card_id}", status_code=status.HTTP_204_NO_CONTENT,
-               responses={
-                   status.HTTP_404_NOT_FOUND: {
-                       "description": "Card not found"
-                       }
-                    })
+@router.delete(
+    "/{access_card_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Card not found"}},
+)
 def delete_access_card(
-    access_card_id: int,
-    db: Session = Depends(get_db_session)
+    access_card_id: int, db: Session = Depends(get_db_session)
 ) -> None:
     """
     Endpoint to delete an access card by its ID.
@@ -114,21 +109,22 @@ def delete_access_card(
     Raises:
         HTTPException: If the access card is not found.
     """
-    result = AccessCardService.delete_access_card(
-        db=db, access_card_id=access_card_id)
-    if isinstance(result, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(result)
+    access_card = AccessCardService.delete_access_card(
+        db=db, access_card_id=access_card_id
+    )
+    if isinstance(access_card, str):
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
-            status_code=status_code,
-            detail={"reason": result}
+            status_code=status_code, detail={"reason": access_card}
         )
     return None
+
 
 @router.get("/", response_model=list[AccessCardResponse])
 def list_access_cards(
     limit: int = Query(10, ge=0),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
 ) -> list[AccessCardResponse]:
     """
     Endpoint to list all access cards.
@@ -141,27 +137,35 @@ def list_access_cards(
     Returns:
         list[AccessCards]: List of all access cards.
     """
-    return AccessCardService.list_access_cards(
-        db=db, limit=limit, offset=offset)
+    access_card_list = AccessCardService.list_access_cards(
+        db=db, limit=limit, offset=offset
+    )
 
-@router.patch("/{access_card_id}/state", response_model=AccessCardResponse,
-              status_code=status.HTTP_200_OK,
-              responses={
-                status.HTTP_404_NOT_FOUND:{
-                     "description": "User or Card not found"
-                 },
-                 status.HTTP_400_BAD_REQUEST:{
-                     "description": "Invalid user or card state"
-                 }
-              })
+    return [
+        AccessCardResponse.model_validate(access_card)
+        for access_card in access_card_list
+    ]
+
+
+@router.patch(
+    "/{access_card_id}/state",
+    response_model=AccessCardResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "User or Card not found"},
+        status.HTTP_400_BAD_REQUEST: {
+            "description": "Invalid user or card state"
+        },
+    },
+)
 def update_card_state(
     access_card_id: int,
     payload: AccessCardStatusUpdate,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db_session),
 ) -> AccessCardResponse:
     """
     Endpoint to update 'is_active' state of the acccess card
-    
+
     Args:
         access_card_id (int): ID of the access card
         payload (AccessCardUpdateState): The state update request payload.
@@ -170,17 +174,16 @@ def update_card_state(
     Returns:
         UserResponse: The updated access card response.
     """
-    
+
     access_card = AccessCardService.update_access_card_state(
         db=db,
         access_card_id=access_card_id,
         state_data=payload.is_active,
     )
-    
+
     if isinstance(access_card, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(access_card)
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
-            status_code=status_code,
-            detail={"reason": access_card}
+            status_code=status_code, detail={"reason": access_card}
         )
-    return access_card
+    return AccessCardResponse.model_validate(access_card)

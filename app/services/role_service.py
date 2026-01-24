@@ -4,20 +4,20 @@ Provides business logic related to roles.
 """
 
 from sqlalchemy.orm import Session
-from app.models.role import Role
+
 from app.core.constants import RoleManagementReason
 from app.core.logging import get_logger
+from app.models.role import Role
 
 logger = get_logger(__name__)
+
 
 class RoleService:
     """Service class for managing roles."""
 
     @staticmethod
     def create_role(
-        db: Session,
-        name: str,
-        description: str | None
+        db: Session, name: str, description: str | None
     ) -> Role | str:
         """
         Create a new role in the database.
@@ -33,23 +33,23 @@ class RoleService:
         logger.info("Role creation initiated: name=%s", name)
         existing_role = db.query(Role).filter(Role.name == name).first()
         if existing_role:
-            logger.warning("Role creation failed: role with name [%s] already exists", name)
+            logger.warning(
+                "Role creation failed: role with name [%s] already exists", name
+            )
             return RoleManagementReason.ROLE_ALREADY_EXISTS
-        new_role = Role(
-            name=name,
-            description=description
-        )
+        new_role = Role(name=name, description=description)
         db.add(new_role)
         db.commit()
         db.refresh(new_role)
-        logger.info("Role created successfully: id=%d, name=%s", new_role.id, new_role.name)
+        logger.info(
+            "Role created successfully: id=%d, name=%s",
+            new_role.id,
+            new_role.name,
+        )
         return new_role
-    
+
     @staticmethod
-    def get_role_by_id(
-        db: Session,
-        role_id: int
-    ) -> Role | str:
+    def get_role_by_id(db: Session, role_id: int) -> Role | str:
         """
         Retrieve a role by its ID.
 
@@ -63,16 +63,17 @@ class RoleService:
         logger.info("Role retrieval initiated: id=%d", role_id)
         role = db.query(Role).filter(Role.id == role_id).first()
         if not role:
-            logger.warning("Role retrieval failed: role with id [%d] not found", role_id)
+            logger.warning(
+                "Role retrieval failed: role with id [%d] not found", role_id
+            )
             return RoleManagementReason.ROLE_NOT_FOUND
-        logger.info("Role retrieved successfully: id=%d, name=%s", role.id, role.name)
+        logger.info(
+            "Role retrieved successfully: id=%d, name=%s", role.id, role.name
+        )
         return role
-    
+
     @staticmethod
-    def delete_role(
-        db: Session,
-        role_id: int
-    ) -> bool | str:
+    def delete_role(db: Session, role_id: int) -> bool | str:
         """
         Delete a role by its ID.
 
@@ -88,18 +89,17 @@ class RoleService:
         if role:
             db.delete(role)
             db.commit()
-            logger.info("Role deleted successfully: id=%d, name=%s", role.id, role.name)
+            logger.info(
+                "Role deleted successfully: id=%d, name=%s", role.id, role.name
+            )
             return True
-        logger.warning("Role deletion failed: role with id [%d] not found", role_id)
+        logger.warning(
+            "Role deletion failed: role with id [%d] not found", role_id
+        )
         return RoleManagementReason.ROLE_NOT_FOUND
-    
-    
+
     @staticmethod
-    def list_roles(
-        db: Session,
-        limit: int = 10,
-        offset: int = 0
-    ) -> list[Role]:
+    def list_roles(db: Session, limit: int = 10, offset: int = 0) -> list[Role]:
         """
         List all roles in the database with pagination.
 

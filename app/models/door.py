@@ -4,8 +4,9 @@ Door model.
 Represents a physical access point in the office.
 """
 
-from sqlalchemy import String, Boolean
+from sqlalchemy import Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.db.session import Base
 
 

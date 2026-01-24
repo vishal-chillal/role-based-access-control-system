@@ -21,13 +21,14 @@ Usage:
 """
 
 import pytest
-from assertpy import assert_that
 from alembic import command
 from alembic.config import Config
-from tests.factories.role_factory import build_role_payload
-from tests.factories.door_factory import build_door_payload
-from tests.factories.user_factory import build_user_payload
+from assertpy import assert_that
+
 from tests.factories.access_card_factory import build_access_card_payload
+from tests.factories.door_factory import build_door_payload
+from tests.factories.role_factory import build_role_payload
+from tests.factories.user_factory import build_user_payload
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -83,6 +84,7 @@ def role_and_door_factory():
         ...     assert len(roles) == 2
         ...     assert len(doors) == 3
     """
+
     def _factory(client, roles=0, doors=0, prefix="test_integration_"):
         """
         Internal factory function to create roles and doors via API.
@@ -146,6 +148,7 @@ def user_factory(role_and_door_factory):
         ...     )
         ...     assert len(users) == 3
     """
+
     def _factory(client, users=0, prefix="test_integration_", role_id=None):
         """
         Internal factory function to create users via API.
@@ -176,10 +179,7 @@ def user_factory(role_and_door_factory):
             role_id_local = role_id
 
         for _ in range(users):
-            payload = build_user_payload(
-                prefix=prefix,
-                role_id=role_id_local
-            )
+            payload = build_user_payload(prefix=prefix, role_id=role_id_local)
             resp = client.post("/api/v1/users/", json=payload)
             assert resp.status_code == 201
             user_list.append(resp.json())
