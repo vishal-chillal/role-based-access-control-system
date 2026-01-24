@@ -2,7 +2,7 @@
 Schema definitions for access control API.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AccessCheckRequest(BaseModel):
@@ -21,3 +21,4 @@ class AccessCheckResponse(BaseModel):
 
     access_granted: bool
     reason: str = Field(..., description="Reason for access decision")
+    model_config = ConfigDict(from_attributes=True)

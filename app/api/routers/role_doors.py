@@ -2,13 +2,14 @@
 API router for role-door mapping operations.
 """
 
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db_session
 from app.api.http_status_mapper import ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS
 from app.core.constants import RoleDoorMappingReason
-from app.models.role_door_access import RoleDoorAccess
 from app.services.role_door_service import RoleDoorMappingService
 
 router = APIRouter(
@@ -82,7 +83,7 @@ def revoke_door_from_role(
 )
 def list_doors_for_role(
     role_id: int, db: Session = Depends(get_db_session)
-) -> list[RoleDoorAccess]:
+) -> Any:
     """
     Endpoint to list all doors assigned to a role.
 

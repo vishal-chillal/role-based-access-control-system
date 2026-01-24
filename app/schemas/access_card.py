@@ -5,7 +5,7 @@ Provides Pydantic models for validating access card requests
 and responses throughout the system.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AccessCardCreate(BaseModel):
@@ -54,6 +54,7 @@ class AccessCardResponse(BaseModel):
     is_active: bool = Field(
         ..., description="Whether the card is currently active"
     )
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AccessCardStatusUpdate(BaseModel):

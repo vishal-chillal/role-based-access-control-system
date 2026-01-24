@@ -5,7 +5,7 @@ Provides Pydantic models for validating door requests
 and responses throughout the system.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DoorCreate(BaseModel):
@@ -48,3 +48,4 @@ class DoorResponse(BaseModel):
     is_restricted: bool = Field(
         ..., description="Whether this is a restricted access door"
     )
+    model_config = ConfigDict(from_attributes=True)

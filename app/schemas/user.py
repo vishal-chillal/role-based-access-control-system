@@ -2,7 +2,7 @@
 Schema definitions for User management API.
 """
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.core.constants import UserStatus
 
@@ -28,6 +28,7 @@ class UserResponse(BaseModel):
     email: EmailStr = Field(..., description="Email address of the user")
     role_id: int = Field(..., description="ID of the role assigned to the user")
     status: UserStatus = Field(..., description="Status of the user")
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserUpdateStatus(BaseModel):
