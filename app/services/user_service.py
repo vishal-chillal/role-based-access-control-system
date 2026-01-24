@@ -142,7 +142,7 @@ class UserService:
 
     @staticmethod
     def update_user_status(
-        db: Session, user_id: int, status_data
+        db: Session, user_id: int, status_data: str
     ) -> User | str:
         """
         Update the active status of a user.
