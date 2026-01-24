@@ -85,9 +85,9 @@ tests:
     - echo "Running integration tests against $DATABASE_URL"
     - alembic downgrade base
     - alembic upgrade head
-    - pytest tests/integration --cov=app --cov-append --cov-report=term --cov-report=xml
+    - pytest tests/integration --cov=app --cov-append --cov-report=term --cov-report=xml --cov-report=html --cov-fail-under=90
 
-  coverage: '/TOTAL\s+\d+\s+\d+\s+\d+\s+\d+\s+(\d+\.\d+%)/'
+  coverage: '/^TOTAL.*? (100(?:\\.0+)?\\%|[1-9]?\\d(?:\\.\\d+)?\\%)$/'￼
 
   artifacts:
     when: always
