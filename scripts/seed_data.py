@@ -3,8 +3,8 @@ Seed initial roles and doors for the RBAC system.
 """
 
 from app.db.session import SessionLocal
-from app.models.role import Role
 from app.models.door import Door
+from app.models.role import Role
 
 
 def seed_roles(db):
@@ -41,9 +41,13 @@ def seed_doors(db):
 
     # add doors to the database
     for door_data in doors:
-        if not db.query(Door).filter(Door.name == door_data.name, 
-        Door.floor == door_data.floor).first():
+        if (
+            not db.query(Door)
+            .filter(Door.name == door_data.name, Door.floor == door_data.floor)
+            .first()
+        ):
             db.add(door_data)
+
 
 def main():
     """Main function to seed roles and doors."""
@@ -57,7 +61,7 @@ def main():
         db.rollback()
         print(f"Error seeding data: {e}")
     finally:
-        db.close()  
+        db.close()
 
 
 if __name__ == "__main__":
