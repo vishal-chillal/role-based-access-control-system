@@ -2,14 +2,15 @@
 Integration tests for access-card–related API endpoints.
 """
 
-from fastapi.testclient import TestClient
 from assertpy import assert_that
-from app.main import app
+from fastapi.testclient import TestClient
+
 from app.core.constants import (
-    UserStatus,
-    UserManagementReason,
     AccessCardManagementReason,
+    UserManagementReason,
+    UserStatus,
 )
+from app.main import app
 
 client = TestClient(app)
 
@@ -17,6 +18,7 @@ client = TestClient(app)
 # ---------------------------
 # Helpers
 # ---------------------------
+
 
 def validate_access_card(payload, response, expected_status_code=201):
     """
@@ -36,6 +38,7 @@ def validate_access_card(payload, response, expected_status_code=201):
 # ---------------------------
 # Positive Flow
 # ---------------------------
+
 
 def test_create_get_list_update_delete_access_card(
     user_factory,
@@ -85,14 +88,15 @@ def test_create_get_list_update_delete_access_card(
     # Verify deletion
     response = client.get(f"/api/v1/access-cards/{card_id}")
     assert_that(response.status_code).is_equal_to(404)
-    assert_that(
-        response.json()["detail"]["reason"]
-    ).is_equal_to(AccessCardManagementReason.CARD_NOT_FOUND)
+    assert_that(response.json()["detail"]["reason"]).is_equal_to(
+        AccessCardManagementReason.CARD_NOT_FOUND
+    )
 
 
 # ---------------------------
 # Negative Cases
 # ---------------------------
+
 
 def test_access_card_negative_cases(
     user_factory,
@@ -124,9 +128,9 @@ def test_access_card_negative_cases(
         },
     )
     assert_that(response.status_code).is_equal_to(409)
-    assert_that(
-        response.json()["detail"]["reason"]
-    ).is_equal_to(AccessCardManagementReason.CARD_ALREADY_EXISTS)
+    assert_that(response.json()["detail"]["reason"]).is_equal_to(
+        AccessCardManagementReason.CARD_ALREADY_EXISTS
+    )
 
     # Invalid user ID
     response = client.post(
@@ -138,9 +142,9 @@ def test_access_card_negative_cases(
         },
     )
     assert_that(response.status_code).is_equal_to(404)
-    assert_that(
-        response.json()["detail"]["reason"]
-    ).is_equal_to(UserManagementReason.USER_NOT_FOUND)
+    assert_that(response.json()["detail"]["reason"]).is_equal_to(
+        UserManagementReason.USER_NOT_FOUND
+    )
 
     # Deactivate user → activate card should fail
     response = client.patch(
@@ -154,6 +158,6 @@ def test_access_card_negative_cases(
         json={"is_active": True},
     )
     assert_that(response.status_code).is_equal_to(400)
-    assert_that(
-        response.json()["detail"]["reason"]
-    ).is_equal_to(UserManagementReason.INVALID_STATUS)
+    assert_that(response.json()["detail"]["reason"]).is_equal_to(
+        UserManagementReason.INVALID_STATUS
+    )

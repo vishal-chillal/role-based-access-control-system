@@ -10,103 +10,104 @@ Unit tests for role service:
 """
 
 from assertpy import assert_that
-from app.services.role_service import RoleService
-from app.core.constants import RoleManagementReason
 from sqlalchemy.orm import Session
+
+from app.core.constants import RoleManagementReason
+from app.services.role_service import RoleService
+
 
 def test_create_role(db_session: Session):
     """Test creating a new role."""
     role = RoleService.create_role(
-        db=db_session,
-        name="Manager",
-        description="Manages team operations"
+        db=db_session, name="Manager", description="Manages team operations"
     )
     assert_that(role).described_as("Role should not be None").is_not_none()
     assert_that(role.name).described_as(
-        "Role name should be Manager").is_equal_to("Manager")
+        "Role name should be Manager"
+    ).is_equal_to("Manager")
     assert_that(role.description).described_as(
-        "Role description should be Manages team operations").is_equal_to(
-            "Manages team operations")
+        "Role description should be Manages team operations"
+    ).is_equal_to("Manages team operations")
+
 
 def test_create_existing_role(db_session: Session):
     """Test creating a role that already exists."""
     RoleService.create_role(
-        db=db_session,
-        name="Employee",
-        description="Regular employee role"
+        db=db_session, name="Employee", description="Regular employee role"
     )
     role = RoleService.create_role(
-        db=db_session,
-        name="Employee",
-        description="Duplicate role"
+        db=db_session, name="Employee", description="Duplicate role"
     )
     assert_that(role).described_as(
-        "Role should indicate already exists").is_equal_to(
-            RoleManagementReason.ROLE_ALREADY_EXISTS)
+        "Role should indicate already exists"
+    ).is_equal_to(RoleManagementReason.ROLE_ALREADY_EXISTS)
+
 
 def test_get_role_by_id(db_session: Session):
     """Test retrieving a role by its ID."""
     name = "Intern"
     description = "Intern role"
     created_role = RoleService.create_role(
-        db=db_session,
-        name=name,
-        description=description
+        db=db_session, name=name, description=description
     )
     retrieved_role = RoleService.get_role_by_id(
-        db=db_session,
-        role_id=created_role.id
+        db=db_session, role_id=created_role.id
     )
     assert_that(retrieved_role).described_as(
-        "Role should not be None").is_not_none()
+        "Role should not be None"
+    ).is_not_none()
     assert_that(retrieved_role.id).described_as(
-        "Role ID should match").is_equal_to(created_role.id)
+        "Role ID should match"
+    ).is_equal_to(created_role.id)
     assert_that(retrieved_role.name).described_as(
-        "Role name should match").is_equal_to(name)
+        "Role name should match"
+    ).is_equal_to(name)
     assert_that(retrieved_role.description).described_as(
-        "Role description should match").is_equal_to(description)
+        "Role description should match"
+    ).is_equal_to(description)
+
 
 def test_get_nonexistent_role(db_session: Session):
     """Test retrieving a role that does not exist."""
     role = RoleService.get_role_by_id(
-        db=db_session,
-        role_id=9999  # Assuming this ID does not exist
+        db=db_session, role_id=9999  # Assuming this ID does not exist
     )
     assert_that(role).described_as(
-        "Role should indicate not found").is_equal_to(
-            RoleManagementReason.ROLE_NOT_FOUND)
+        "Role should indicate not found"
+    ).is_equal_to(RoleManagementReason.ROLE_NOT_FOUND)
+
 
 def test_delete_role(db_session: Session):
     """Test deleting an existing role."""
     created_role = RoleService.create_role(
         db=db_session,
         name="TempRole",
-        description="Temporary role for deletion"
+        description="Temporary role for deletion",
     )
     delete_result = RoleService.delete_role(
-        db=db_session,
-        role_id=created_role.id
+        db=db_session, role_id=created_role.id
     )
     assert_that(delete_result).described_as(
-        "Delete result should be True").is_true()
+        "Delete result should be True"
+    ).is_true()
     # Verify the role is deleted
     role_after_deletion = RoleService.get_role_by_id(
-        db=db_session,
-        role_id=created_role.id
+        db=db_session, role_id=created_role.id
     )
     assert_that(role_after_deletion).described_as(
-        "Role should indicate not found after deletion").is_equal_to(
-            RoleManagementReason.ROLE_NOT_FOUND)
-    
+        "Role should indicate not found after deletion"
+    ).is_equal_to(RoleManagementReason.ROLE_NOT_FOUND)
+
+
 def test_delete_nonexistent_role(db_session: Session):
     """Test deleting a role that does not exist."""
     delete_result = RoleService.delete_role(
-        db=db_session,
-        role_id=8888  # Assuming this ID does not exist
+        db=db_session, role_id=8888  # Assuming this ID does not exist
     )
     assert_that(delete_result).described_as(
-        "Delete result should indicate not found").is_equal_to(
-            RoleManagementReason.ROLE_NOT_FOUND)
+        "Delete result should indicate not found"
+    ).is_equal_to(RoleManagementReason.ROLE_NOT_FOUND)
+
 
 def test_list_roles(db_session: Session):
     """Test listing all roles with pagination."""
@@ -119,19 +120,24 @@ def test_list_roles(db_session: Session):
         RoleService.create_role(
             db=db_session,
             name=f"Role{i}",
-            description=f"Description for Role{i}"
+            description=f"Description for Role{i}",
         )
     roles = RoleService.list_roles(db=db_session, limit=3, offset=prev_count)
     assert_that(roles).described_as(
-        "Roles list should not be None").is_not_none()
+        "Roles list should not be None"
+    ).is_not_none()
     assert_that(len(roles)).described_as(
-        "Roles list length should be 3").is_equal_to(3)
+        "Roles list length should be 3"
+    ).is_equal_to(3)
     assert_that(roles[0].name).described_as(
-        "First role name should be Role0").is_equal_to("Role0")
+        "First role name should be Role0"
+    ).is_equal_to("Role0")
     assert_that(roles[1].name).described_as(
-        "Second role name should be Role1").is_equal_to("Role1")
+        "Second role name should be Role1"
+    ).is_equal_to("Role1")
     assert_that(roles[2].name).described_as(
-        "Third role name should be Role2").is_equal_to("Role2")
+        "Third role name should be Role2"
+    ).is_equal_to("Role2")
 
 
 def test_list_roles_with_exceeding_limit(db_session: Session):
@@ -145,16 +151,20 @@ def test_list_roles_with_exceeding_limit(db_session: Session):
         RoleService.create_role(
             db=db_session,
             name=f"RoleExceed{i}",
-            description=f"Description for RoleExceed{i}"
+            description=f"Description for RoleExceed{i}",
         )
-    
+
     exceeding_limit = 10 + prev_count
     roles = RoleService.list_roles(
-        db=db_session, limit=exceeding_limit, offset=0)
+        db=db_session, limit=exceeding_limit, offset=0
+    )
     assert_that(roles).described_as(
-        "Roles list should not be None").is_not_none()
+        "Roles list should not be None"
+    ).is_not_none()
     assert_that(len(roles)).described_as(
-        "Roles list length should be 3").is_equal_to(3+ prev_count)
+        "Roles list length should be 3"
+    ).is_equal_to(3 + prev_count)
+
 
 def test_list_roles_with_offset_exceeding_total(db_session: Session):
     """Test listing roles with an offset exceeding total roles."""
@@ -163,13 +173,16 @@ def test_list_roles_with_offset_exceeding_total(db_session: Session):
         RoleService.create_role(
             db=db_session,
             name=f"RoleOffset{i}",
-            description=f"Description for RoleOffset{i}"
+            description=f"Description for RoleOffset{i}",
         )
     roles = RoleService.list_roles(db=db_session, limit=2, offset=100)
     assert_that(roles).described_as(
-        "Roles list should not be None").is_not_none()
+        "Roles list should not be None"
+    ).is_not_none()
     assert_that(len(roles)).described_as(
-        "Roles list length should be 0").is_equal_to(0)
+        "Roles list length should be 0"
+    ).is_equal_to(0)
+
 
 def test_list_roles_with_zero_limit(db_session: Session):
     """Test listing roles with a zero limit."""
@@ -178,13 +191,16 @@ def test_list_roles_with_zero_limit(db_session: Session):
         RoleService.create_role(
             db=db_session,
             name=f"RoleZeroLimit{i}",
-            description=f"Description for RoleZeroLimit{i}"
+            description=f"Description for RoleZeroLimit{i}",
         )
     roles = RoleService.list_roles(db=db_session, limit=0, offset=0)
     assert_that(roles).described_as(
-        "Roles list should not be None").is_not_none()
+        "Roles list should not be None"
+    ).is_not_none()
     assert_that(len(roles)).described_as(
-        "Roles list length should be 0").is_equal_to(0)
+        "Roles list length should be 0"
+    ).is_equal_to(0)
+
 
 def test_list_roles_with_negative_offset(db_session: Session):
     """Test listing roles with a negative offset."""
@@ -193,13 +209,16 @@ def test_list_roles_with_negative_offset(db_session: Session):
         RoleService.create_role(
             db=db_session,
             name=f"RoleNegativeOffset{i}",
-            description=f"Description for RoleNegativeOffset{i}"
+            description=f"Description for RoleNegativeOffset{i}",
         )
     roles = RoleService.list_roles(db=db_session, limit=2, offset=-1)
     assert_that(roles).described_as(
-        "Roles list should not be None").is_not_none()
+        "Roles list should not be None"
+    ).is_not_none()
     assert_that(len(roles)).described_as(
-        "Roles list length should be 2").is_equal_to(2)
+        "Roles list length should be 2"
+    ).is_equal_to(2)
+
 
 def test_list_roles_with_negative_limit(db_session: Session):
     """Test listing roles with a negative limit."""
@@ -208,10 +227,12 @@ def test_list_roles_with_negative_limit(db_session: Session):
         RoleService.create_role(
             db=db_session,
             name=f"RoleNegativeLimit{i}",
-            description=f"Description for RoleNegativeLimit{i}"
+            description=f"Description for RoleNegativeLimit{i}",
         )
     roles = RoleService.list_roles(db=db_session, limit=-2, offset=0)
     assert_that(roles).described_as(
-        "Roles list should not be None").is_not_none()
+        "Roles list should not be None"
+    ).is_not_none()
     assert_that(len(roles)).described_as(
-        "Roles list length should be 0").is_equal_to(0)
+        "Roles list length should be 0"
+    ).is_equal_to(0)

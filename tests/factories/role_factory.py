@@ -36,8 +36,5 @@ def build_role_payload(prefix: str = "test_") -> dict:
         }
     """
     role_name = f"{prefix}Role-" + str(uuid.uuid4())[:8]
-    payload = {
-        "name": role_name,
-        "description": f"Description for {role_name}"
-    }
+    payload = {"name": role_name, "description": f"Description for {role_name}"}
     return payload

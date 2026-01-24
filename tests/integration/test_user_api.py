@@ -15,18 +15,21 @@ Tests verify:
 - Business logic enforcement
 """
 
-from fastapi.testclient import TestClient
 from assertpy import assert_that
+from fastapi.testclient import TestClient
+
+from app.core.constants import (
+    RoleManagementReason,
+    UserManagementReason,
+    UserStatus,
+)
 from app.main import app
 from tests.factories.user_factory import build_user_payload
-from app.core.constants import (
-    UserStatus, RoleManagementReason, UserManagementReason
-)
+
 client = TestClient(app)
-    
-    
-def validate_function(
-    payload, response, id=None, expected_status_code=201):
+
+
+def validate_function(payload, response, id=None, expected_status_code=201):
     """
     Helper function to validate API response against request payload.
 
@@ -46,10 +49,10 @@ def validate_function(
         AssertionError: If response doesn't match expectations.
     """
     user_details = response.json()
-    
+
     assert_that(expected_status_code).described_as(
-        "Expected status code is 201").is_equal_to(
-            response.status_code)
+        "Expected status code is 201"
+    ).is_equal_to(response.status_code)
     assert_that(payload["name"]).described_as(
         "User name expected to match"
     ).is_equal_to(user_details["name"])
@@ -65,55 +68,51 @@ def validate_function(
         ).is_equal_to(user_details["id"])
 
     return user_details
-    
-    
-    
+
+
 def test_create_get_list_delete_user(role_and_door_factory):
-    """ Test creating, retrieving, listing, and deleting roles."""
-    # Testbed Setup 
-    prefix="test_user_api_"
+    """Test creating, retrieving, listing, and deleting roles."""
+    # Testbed Setup
+    prefix = "test_user_api_"
     roles, _ = role_and_door_factory(
-        client=client,
-        roles=1,
-        doors=0,
-        prefix = prefix
+        client=client, roles=1, doors=0, prefix=prefix
     )
     role_id = roles[0]
-    # Create payload for User    
-    payload =  build_user_payload(
+    # Create payload for User
+    payload = build_user_payload(
         prefix=prefix,
         role_id=role_id,
     )
     # Create a User
     response = client.post("/api/v1/users/", json=payload)
-    user_details = validate_function(
-        payload=payload, response=response
-    )
-    
+    user_details = validate_function(payload=payload, response=response)
+
     # Retrive User
     response = client.get(f"/api/v1/users/{user_details['id']}")
     validate_function(
         response=response, payload=payload, expected_status_code=200
     )
-    
+
     # List Users
     response = client.get("/api/v1/users/")
     assert_that(200).described_as(
         "Listing should return status code 200"
-        ).is_equal_to(response.status_code)
-    
+    ).is_equal_to(response.status_code)
+
     # Update status code
-    response = client.patch(f"/api/v1/users/{user_details['id']}/status",
-                            json={"status": UserStatus.INACTIVE})
+    response = client.patch(
+        f"/api/v1/users/{user_details['id']}/status",
+        json={"status": UserStatus.INACTIVE},
+    )
     payload["status"] = UserStatus.INACTIVE
     # assert_that(response.json()["status"]).is_equal_to("asd")
     validate_function(
         payload=payload,
         response=response,
         id=user_details["id"],
-        expected_status_code=200
+        expected_status_code=200,
     )
-    
+
     # delete user
     response = client.delete(f"/api/v1/users/{user_details['id']}")
     assert_that(204).described_as(
@@ -127,9 +126,10 @@ def test_create_get_list_delete_user(role_and_door_factory):
         payload=payload,
         response=response,
         id=user_details["id"],
-        expected_status_code=200
+        expected_status_code=200,
     )
-    
+
+
 def test_negative_usecases(role_and_door_factory):
     """
     Test some negative cases
@@ -138,20 +138,15 @@ def test_negative_usecases(role_and_door_factory):
     - Update invalid status
     - Get Invalid user
     """
-    # Testbed Setup 
-    prefix="test_negative_user_api_"
+    # Testbed Setup
+    prefix = "test_negative_user_api_"
     roles, _ = role_and_door_factory(
-        client=client,
-        roles=1,
-        doors=0,
-        prefix = prefix
+        client=client, roles=1, doors=0, prefix=prefix
     )
     role_id = roles[0]
-    # Create payload for User    
-    payload =  build_user_payload(
-        prefix=prefix,
-        role_id=role_id,
-        status=UserStatus.TERMINATED
+    # Create payload for User
+    payload = build_user_payload(
+        prefix=prefix, role_id=role_id, status=UserStatus.TERMINATED
     )
     # create user with terminated status
     response = client.post("/api/v1/users/", json=payload)
@@ -162,7 +157,7 @@ def test_negative_usecases(role_and_door_factory):
     assert_that(UserStatus.TERMINATED).described_as(
         "user should be created with terminated status"
     ).is_equal_to(response.json()["status"])
-    
+
     # -------- Test cases start ------------------#
     # # Create user with invalid role id
     invalid_id = 999999
@@ -176,7 +171,7 @@ def test_negative_usecases(role_and_door_factory):
     assert_that(RoleManagementReason.ROLE_NOT_FOUND).described_as(
         "Creating user with invalid role should give error"
     ).is_equal_to(response.json()["detail"]["reason"])
-    
+
     # # Delete already deleted user
     response = client.delete(f"/api/v1/users/{user_details['id']}")
     assert_that(400).described_as(
@@ -185,20 +180,19 @@ def test_negative_usecases(role_and_door_factory):
     assert_that(UserManagementReason.INVALID_STATUS).described_as(
         "user should be created with terminated status"
     ).is_equal_to(response.json()["detail"]["reason"])
-    
-    
-    
+
     # # Update invalid status of user
-    response = client.patch(f"/api/v1/users/{user_details['id']}/status",
-                            json={"status": UserStatus.ACTIVE})
+    response = client.patch(
+        f"/api/v1/users/{user_details['id']}/status",
+        json={"status": UserStatus.ACTIVE},
+    )
     assert_that(400).described_as(
         "status updating of terminated user should give 400 status code"
     ).is_equal_to(response.status_code)
     assert_that(UserManagementReason.INVALID_STATUS).described_as(
         "user should be created with terminated status"
     ).is_equal_to(response.json()["detail"]["reason"])
-    
-    
+
     # # Get user with invalid user id
     response = client.get(f"/api/v1/users/{invalid_id}")
     assert_that(404).described_as(

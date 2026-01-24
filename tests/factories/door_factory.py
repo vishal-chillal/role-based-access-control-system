@@ -8,8 +8,8 @@ Functions:
     build_door_payload: Generate a complete door creation payload with unique names.
 """
 
-import uuid
 import random
+import uuid
 
 
 def build_door_payload(prefix: str = "test_") -> dict:

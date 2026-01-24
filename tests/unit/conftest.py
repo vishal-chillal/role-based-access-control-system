@@ -24,19 +24,20 @@ Usage:
 """
 
 import os
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.db.session import Base
-from app.services.role_service import RoleService
-from app.services.door_service import DoorService
-from app.services.user_service import UserService
 from app.services.access_card_service import AccessCardService
+from app.services.door_service import DoorService
+from app.services.role_service import RoleService
+from app.services.user_service import UserService
+from tests.factories.access_card_factory import build_access_card_payload
 from tests.factories.door_factory import build_door_payload
 from tests.factories.role_factory import build_role_payload
 from tests.factories.user_factory import build_user_payload
-from tests.factories.access_card_factory import build_access_card_payload
 
 
 @pytest.fixture(scope="session")
@@ -122,9 +123,9 @@ def role_and_door_factory(db_session):
         ...     assert roles[0].name.startswith("unit_test_")
     """
 
-    def _factory_create(roles: int = 0,
-                        doors: int = 0,
-                        prefix: str = "unit_test_"):
+    def _factory_create(
+        roles: int = 0, doors: int = 0, prefix: str = "unit_test_"
+    ):
         """
         Internal factory function to create roles and doors.
 
@@ -144,15 +145,11 @@ def role_and_door_factory(db_session):
 
         for _ in range(roles):
             payload = build_role_payload(prefix)
-            role_list.append(
-                RoleService.create_role(db=db_session, **payload)
-            )
+            role_list.append(RoleService.create_role(db=db_session, **payload))
 
         for _ in range(doors):
             payload = build_door_payload(prefix)
-            door_list.append(
-                DoorService.create_door(db=db_session, **payload)
-            )
+            door_list.append(DoorService.create_door(db=db_session, **payload))
 
         return role_list, door_list
 

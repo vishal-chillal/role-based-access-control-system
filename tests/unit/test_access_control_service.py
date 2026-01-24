@@ -15,14 +15,15 @@ Test Coverage:
 """
 
 from assertpy import assert_that
-from app.services.access_control_service import AccessControlService
-from app.core.constants import AccessDecisionReason
-from app.models.role_door_access import RoleDoorAccess
-from app.models.access_card import AccessCard
 from sqlalchemy.orm import Session
-from app.models.user import User
-from app.models.role import Role
+
+from app.core.constants import AccessDecisionReason
+from app.models.access_card import AccessCard
 from app.models.door import Door
+from app.models.role import Role
+from app.models.role_door_access import RoleDoorAccess
+from app.models.user import User
+from app.services.access_control_service import AccessControlService
 
 
 def setup_valid_access(db: Session) -> tuple[str, int]:
@@ -54,11 +55,14 @@ def setup_valid_access(db: Session) -> tuple[str, int]:
         name="johndoe",
         email="johndoe@example.com",
         status="active",
-        role_id=role.id)
+        role_id=role.id,
+    )
     db.add(user)
     db.flush()
 
-    card = AccessCard(card_uid="valid-card-uid-123", user_id=user.id, is_active=True)
+    card = AccessCard(
+        card_uid="valid-card-uid-123", user_id=user.id, is_active=True
+    )
     db.add(card)
     db.flush()
 
@@ -84,13 +88,15 @@ def test_access_granted(db_session: Session):
     """
     card_uid, door_id = setup_valid_access(db_session)
     access_granted, reason = AccessControlService.check_access(
-        db=db_session, card_uid=card_uid, door_id=door_id)
+        db=db_session, card_uid=card_uid, door_id=door_id
+    )
 
     assert_that(access_granted).described_as(
-        "Access should be granted for valid card and door").is_true()
+        "Access should be granted for valid card and door"
+    ).is_true()
     assert_that(reason).described_as(
-        "Reason should be ACCESS_GRANTED").is_equal_to(
-            AccessDecisionReason.ACCESS_GRANTED)
+        "Reason should be ACCESS_GRANTED"
+    ).is_equal_to(AccessDecisionReason.ACCESS_GRANTED)
 
 
 def test_invalid_card(db_session: Session):
@@ -105,13 +111,15 @@ def test_invalid_card(db_session: Session):
         - reason: INVALID_OR_INACTIVE_CARD
     """
     access_granted, reason = AccessControlService.check_access(
-        db=db_session, card_uid="invalid-card-uid", door_id=1)
+        db=db_session, card_uid="invalid-card-uid", door_id=1
+    )
 
     assert_that(access_granted).described_as(
-        "Access should be denied for invalid card").is_false()
+        "Access should be denied for invalid card"
+    ).is_false()
     assert_that(reason).described_as(
-        "Reason should be INVALID_OR_INACTIVE_CARD").is_equal_to(
-            AccessDecisionReason.INVALID_OR_INACTIVE_CARD)
+        "Reason should be INVALID_OR_INACTIVE_CARD"
+    ).is_equal_to(AccessDecisionReason.INVALID_OR_INACTIVE_CARD)
 
 
 def test_inactive_user(db_session: Session):
@@ -125,7 +133,9 @@ def test_inactive_user(db_session: Session):
         - access_granted: False
         - reason: INACTIVE_USER
     """
-    role = Role(name="Employee", description="Regular employee with basic access")
+    role = Role(
+        name="Employee", description="Regular employee with basic access"
+    )
     db_session.add(role)
     db_session.flush()
 
@@ -133,11 +143,14 @@ def test_inactive_user(db_session: Session):
         name="janedoe",
         email="janedoe@example.com",
         status="terminated",
-        role_id=role.id)
+        role_id=role.id,
+    )
     db_session.add(user)
     db_session.flush()
 
-    card = AccessCard(card_uid="inactive-user-card-456", user_id=user.id, is_active=True)
+    card = AccessCard(
+        card_uid="inactive-user-card-456", user_id=user.id, is_active=True
+    )
     db_session.add(card)
     db_session.flush()
 
@@ -146,13 +159,15 @@ def test_inactive_user(db_session: Session):
     db_session.flush()
 
     access_granted, reason = AccessControlService.check_access(
-        db=db_session, card_uid=card.card_uid, door_id=door.id)
+        db=db_session, card_uid=card.card_uid, door_id=door.id
+    )
 
     assert_that(access_granted).described_as(
-        "Access should be denied for inactive user").is_false()
+        "Access should be denied for inactive user"
+    ).is_false()
     assert_that(reason).described_as(
-        "Reason should be INACTIVE_USER").is_equal_to(
-            AccessDecisionReason.INACTIVE_USER)
+        "Reason should be INACTIVE_USER"
+    ).is_equal_to(AccessDecisionReason.INACTIVE_USER)
 
 
 def test_role_has_no_access(db_session: Session):
@@ -174,11 +189,14 @@ def test_role_has_no_access(db_session: Session):
         name="bobsmith",
         email="bobsmith@example.com",
         status="active",
-        role_id=role.id)
+        role_id=role.id,
+    )
     db_session.add(user)
     db_session.flush()
 
-    card = AccessCard(card_uid="no-access-card-789", user_id=user.id, is_active=True)
+    card = AccessCard(
+        card_uid="no-access-card-789", user_id=user.id, is_active=True
+    )
     db_session.add(card)
     db_session.flush()
 
@@ -187,10 +205,12 @@ def test_role_has_no_access(db_session: Session):
     db_session.flush()
 
     access_granted, reason = AccessControlService.check_access(
-        db=db_session, card_uid=card.card_uid, door_id=door.id)
+        db=db_session, card_uid=card.card_uid, door_id=door.id
+    )
 
     assert_that(access_granted).described_as(
-        "Access should be denied for role with no access").is_false()
+        "Access should be denied for role with no access"
+    ).is_false()
     assert_that(reason).described_as(
-        "Reason should be ROLE_HAS_NO_ACCESS").is_equal_to(
-            AccessDecisionReason.ROLE_HAS_NO_ACCESS)
+        "Reason should be ROLE_HAS_NO_ACCESS"
+    ).is_equal_to(AccessDecisionReason.ROLE_HAS_NO_ACCESS)
