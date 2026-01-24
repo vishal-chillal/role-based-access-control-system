@@ -44,7 +44,7 @@ def check_access(
     access_granted, reason = AccessControlService.check_access(
         db=db, card_uid=payload.card_uid, door_id=payload.door_id
     )
-    status_code = ACCESS_REASON_TO_HTTP_STATUS.get(reason)
+    status_code = ACCESS_REASON_TO_HTTP_STATUS[reason]
 
     if not access_granted:
         raise HTTPException(

@@ -48,10 +48,10 @@ def create_user(
         status=payload.status,
     )
     if isinstance(user, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(user)
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
         raise HTTPException(status_code=status_code, detail={"reason": user})
 
-    return user
+    return UserResponse.model_validate(user)
 
 
 @router.get(
@@ -75,9 +75,9 @@ def get_user(
 
     user = UserService.get_user_by_id(db=db, user_id=user_id)
     if isinstance(user, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(user)
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
         raise HTTPException(status_code=status_code, detail={"reason": user})
-    return user
+    return UserResponse.model_validate(user)
 
 
 @router.get("/", response_model=list[UserResponse])
@@ -101,8 +101,8 @@ def list_users(
         list[UserResponse]: List of users.
     """
 
-    users = UserService.list_users(db=db, limit=limit, offset=offset)
-    return users
+    user_list = UserService.list_users(db=db, limit=limit, offset=offset)
+    return [UserResponse.model_validate(user) for user in user_list]
 
 
 @router.delete(
@@ -121,11 +121,11 @@ def deactivate_user(
     Raises:
         HTTPException: If the user is not found or already deactivated.
     """
-    result = UserService.delete_user(db=db, user_id=user_id)
-    if isinstance(result, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(result)
-        raise HTTPException(status_code=status_code, detail={"reason": result})
-    return result
+    user = UserService.delete_user(db=db, user_id=user_id)
+    if isinstance(user, str):
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
+        raise HTTPException(status_code=status_code, detail={"reason": user})
+    return None
 
 
 @router.patch(
@@ -158,6 +158,6 @@ def update_user_status(
         db=db, user_id=user_id, status_data=payload.status
     )
     if isinstance(user, str):
-        status_code = USER_REASON_TO_HTTP_STATUS.get(user)
+        status_code = USER_REASON_TO_HTTP_STATUS[user]
         raise HTTPException(status_code=status_code, detail={"reason": user})
-    return user
+    return UserResponse.model_validate(user)

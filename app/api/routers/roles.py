@@ -42,9 +42,9 @@ def create_role(
         db=db, name=payload.name, description=payload.description
     )
     if isinstance(role, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS.get(role)
+        status_code = ROLE_REASON_TO_HTTP_STATUS[role]
         raise HTTPException(status_code=status_code, detail={"reason": role})
-    return role
+    return RoleResponse.model_validate(role)
 
 
 @router.get(
@@ -70,9 +70,9 @@ def get_role(
     """
     role = RoleService.get_role_by_id(db=db, role_id=role_id)
     if isinstance(role, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS.get(role)
+        status_code = ROLE_REASON_TO_HTTP_STATUS[role]
         raise HTTPException(status_code=status_code, detail={"reason": role})
-    return role
+    return RoleResponse.model_validate(role)
 
 
 @router.delete(
@@ -91,10 +91,10 @@ def delete_role(role_id: int, db: Session = Depends(get_db_session)) -> None:
     Raises:
         HTTPException: If the role is not found.
     """
-    result = RoleService.delete_role(db=db, role_id=role_id)
-    if isinstance(result, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS.get(result)
-        raise HTTPException(status_code=status_code, detail={"reason": result})
+    door = RoleService.delete_role(db=db, role_id=role_id)
+    if isinstance(door, str):
+        status_code = ROLE_REASON_TO_HTTP_STATUS[door]
+        raise HTTPException(status_code=status_code, detail={"reason": door})
     return None
 
 
@@ -115,4 +115,5 @@ def list_roles(
     Returns:
         list[RoleResponse]: List of all roles.
     """
-    return RoleService.list_roles(db=db, limit=limit, offset=offset)
+    role_list = RoleService.list_roles(db=db, limit=limit, offset=offset)
+    return [RoleResponse.model_validate(role) for role in role_list]

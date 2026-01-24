@@ -44,9 +44,9 @@ def create_door(
         is_restricted=payload.is_restricted,
     )
     if isinstance(door, str):
-        status_code = DOOR_REASON_TO_HTTP_STATUS.get(door)
+        status_code = DOOR_REASON_TO_HTTP_STATUS[door]
         raise HTTPException(status_code=status_code, detail={"reason": door})
-    return door
+    return DoorResponse.model_validate(door)
 
 
 @router.get(
@@ -69,9 +69,9 @@ def get_door(
     """
     door = DoorService.get_door_by_id(db=db, door_id=door_id)
     if isinstance(door, str):
-        status_code = DOOR_REASON_TO_HTTP_STATUS.get(door)
+        status_code = DOOR_REASON_TO_HTTP_STATUS[door]
         raise HTTPException(status_code=status_code, detail={"reason": door})
-    return door
+    return DoorResponse.model_validate(door)
 
 
 @router.delete(
@@ -90,10 +90,10 @@ def delete_door(door_id: int, db: Session = Depends(get_db_session)) -> None:
     Raises:
         HTTPException: If the door is not found.
     """
-    result = DoorService.delete_door(db=db, door_id=door_id)
-    if isinstance(result, str):
-        status_code = DOOR_REASON_TO_HTTP_STATUS.get(result)
-        raise HTTPException(status_code=status_code, detail={"reason": result})
+    door = DoorService.delete_door(db=db, door_id=door_id)
+    if isinstance(door, str):
+        status_code = DOOR_REASON_TO_HTTP_STATUS[door]
+        raise HTTPException(status_code=status_code, detail={"reason": door})
     return None
 
 
@@ -114,4 +114,5 @@ def list_doors(
     Returns:
         list[DoorResponse]: List of all doors.
     """
-    return DoorService.list_doors(db=db, limit=limit, offset=offset)
+    door_list = DoorService.list_doors(db=db, limit=limit, offset=offset)
+    return [DoorResponse.model_validate(door) for door in door_list]

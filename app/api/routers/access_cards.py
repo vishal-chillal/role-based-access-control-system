@@ -51,11 +51,11 @@ def create_access_card(
         is_active=payload.is_active,
     )
     if isinstance(access_card, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(access_card)
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
             status_code=status_code, detail={"reason": access_card}
         )
-    return access_card
+    return AccessCardResponse.model_validate(access_card)
 
 
 @router.get(
@@ -84,11 +84,11 @@ def get_access_card(
         db=db, access_card_id=access_card_id
     )
     if isinstance(access_card, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(access_card)
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
             status_code=status_code, detail={"reason": access_card}
         )
-    return access_card
+    return AccessCardResponse.model_validate(access_card)
 
 
 @router.delete(
@@ -109,12 +109,14 @@ def delete_access_card(
     Raises:
         HTTPException: If the access card is not found.
     """
-    result = AccessCardService.delete_access_card(
+    access_card = AccessCardService.delete_access_card(
         db=db, access_card_id=access_card_id
     )
-    if isinstance(result, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(result)
-        raise HTTPException(status_code=status_code, detail={"reason": result})
+    if isinstance(access_card, str):
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
+        raise HTTPException(
+            status_code=status_code, detail={"reason": access_card}
+        )
     return None
 
 
@@ -135,9 +137,14 @@ def list_access_cards(
     Returns:
         list[AccessCards]: List of all access cards.
     """
-    return AccessCardService.list_access_cards(
+    access_card_list = AccessCardService.list_access_cards(
         db=db, limit=limit, offset=offset
     )
+
+    return [
+        AccessCardResponse.model_validate(access_card)
+        for access_card in access_card_list
+    ]
 
 
 @router.patch(
@@ -175,8 +182,8 @@ def update_card_state(
     )
 
     if isinstance(access_card, str):
-        status_code = ACCESS_CARD_TO_HTTPS_STATUS.get(access_card)
+        status_code = ACCESS_CARD_TO_HTTPS_STATUS[access_card]
         raise HTTPException(
             status_code=status_code, detail={"reason": access_card}
         )
-    return access_card
+    return AccessCardResponse.model_validate(access_card)
