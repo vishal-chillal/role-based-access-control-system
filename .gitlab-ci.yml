@@ -40,32 +40,24 @@ mypy:
 tests:
   stage: test
   image: python:3.13
-
   services:
     - name: postgres:16
       alias: postgres
-
   variables:
     POSTGRES_USER: rbac_user
     POSTGRES_PASSWORD: rbac_password
     POSTGRES_DB: postgres
-
     UNIT_TEST_DATABASE_URL: postgresql://rbac_user:rbac_password@postgres:5432/rbac_unit_test
     INTEGRATION_TEST_DATABASE_URL: postgresql://rbac_user:rbac_password@postgres:5432/rbac_integration_test
+    PYTHONPATH: "." # Added this to ensure 'app' is findable
 
   before_script:
     - pip install --upgrade pip
     - pip install -r requirements.txt -r requirements-dev.txt
-
-    # ---- Create databases ----
     - |
       python <<EOF
       from sqlalchemy import create_engine, text
-
-      engine = create_engine(
-          "postgresql://rbac_user:rbac_password@postgres:5432/postgres"
-      )
-
+      engine = create_engine("postgresql://rbac_user:rbac_password@postgres:5432/postgres")
       with engine.connect() as conn:
           conn = conn.execution_options(isolation_level="AUTOCOMMIT")
           conn.execute(text("DROP DATABASE IF EXISTS rbac_unit_test"))
@@ -77,18 +69,15 @@ tests:
   script:
     # ---- UNIT TESTS ----
     - export DATABASE_URL=$UNIT_TEST_DATABASE_URL
-    - echo "Running unit tests against $DATABASE_URL"
     - pytest tests/unit --cov=app --cov-report=term
 
     # ---- INTEGRATION TESTS ----
     - export DATABASE_URL=$INTEGRATION_TEST_DATABASE_URL
-    - echo "Running integration tests against $DATABASE_URL"
-    - alembic downgrade base
+    # No need to downgrade base on a brand-new DB
     - alembic upgrade head
     - pytest tests/integration --cov=app --cov-append --cov-report=term --cov-report=xml --cov-report=html --cov-fail-under=90
 
-  coverage: '/^TOTAL.*? (100(?:\\.0+)?\\%|[1-9]?\\d(?:\\.\\d+)?\\%)$/'￼
-
+  coverage: '/^TOTAL.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     when: always
     reports:
