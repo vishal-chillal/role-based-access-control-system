@@ -172,7 +172,8 @@ def test_list_doors_for_role(db_session: Session, role_and_door_factory):
     assert_that(len(listed_doors)).described_as(
         "Doors list should contain two doors"
     ).is_equal_to(2)
-    assert_that(listed_doors).described_as(
+    door_id_list = [door.id for door in listed_doors]
+    assert_that(door_id_list).described_as(
         f"Listed door IDs for role id {role_id} should match assigned door IDs"
     ).contains(door_id, doors[1].id)
 

@@ -103,5 +103,4 @@ def list_doors_for_role(
         raise HTTPException(
             status_code=status_code, detail={"reason": door_list}
         )
-
     return [DoorResponse.model_validate(door) for door in door_list]

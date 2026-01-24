@@ -143,7 +143,7 @@ class RoleDoorMappingService:
         return RoleDoorMappingReason.MAPPING_NOT_FOUND
 
     @staticmethod
-    def list_doors_for_role(db: Session, role_id: int) -> list[int] | str:
+    def list_doors_for_role(db: Session, role_id: int) -> list[Door] | str:
         """
         List all door id assigned to a role.
 
@@ -177,4 +177,7 @@ class RoleDoorMappingService:
             role_id,
             len(mappings),
         )
-        return [mapping.door_id for mapping in mappings]
+        # getting door details
+        door_id_list = [mapping.door_id for mapping in mappings]
+        door_list = db.query(Door).filter(Door.id.in_(door_id_list)).all()
+        return door_list
