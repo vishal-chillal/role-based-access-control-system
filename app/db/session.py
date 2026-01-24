@@ -3,11 +3,12 @@ Database session and engine setup.
 """
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
 from app.core.config import settings
 
-
 _engine = None
+
 
 def get_engine():
     global _engine
@@ -24,6 +25,7 @@ SessionLocal = sessionmaker(
 
 class Base(DeclarativeBase):
     """Base class for all ORM models."""
+
     pass
 
 

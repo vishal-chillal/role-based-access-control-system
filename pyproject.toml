@@ -47,7 +47,7 @@ ignore = [
   "B008", # unction calls in default arguments
 ]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "app/api/routers/*.py" = ["B008"]
 
 # ------------------------
