@@ -4,6 +4,7 @@ Application logging configuration.
 
 import logging
 
+
 def get_logger(name: str) -> logging.Logger:
     """
     Get a configured logger.
