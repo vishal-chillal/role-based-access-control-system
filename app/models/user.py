@@ -4,8 +4,9 @@ User model.
 Represents any person in the system who can be granted access.
 """
 
-from sqlalchemy import String, ForeignKey
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.db.session import Base
 
 
