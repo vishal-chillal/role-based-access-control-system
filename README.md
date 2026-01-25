@@ -1,5 +1,14 @@
 # 🔐 Office Access Control System (RBAC)
 
+[![pipeline status](https://gitlab.com/vishal-k3gster/role-based-access-control-system/badges/main/pipeline.svg)](https://gitlab.com/vishal-k3gster/role-based-access-control-system/-/commits/main)
+[![coverage report](https://gitlab.com/vishal-k3gster/role-based-access-control-system/badges/main/coverage.svg)](https://gitlab.com/vishal-k3gster/role-based-access-control-system/-/commits/main)
+![Python Version](https://img.shields.io/badge/python-3.13-blue.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009485.svg?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg?logo=postgresql&logoColor=white)
+![Code Style](https://img.shields.io/badge/code%20style-black-000000.svg)
+![Linter](https://img.shields.io/badge/linter-ruff-d7ff64.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
+
 > A production-grade REST API for managing physical access control using role-based access control (RBAC). Built with FastAPI, PostgreSQL, and SQLAlchemy.
 
 ## 📌 Problem Statement
