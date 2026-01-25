@@ -23,7 +23,7 @@ app = FastAPI(
     ),
     contact={
         "name": "Support",
-        "url": "https://github.com/yourusername/fast_rbac",
+        "url": "https://github.com/vishal-k3gster/fast_rbac",
     },
 )
 

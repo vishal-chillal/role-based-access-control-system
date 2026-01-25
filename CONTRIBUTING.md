@@ -27,7 +27,8 @@ Please be respectful and professional in all interactions. We're committed to pr
 ## 🐛 Reporting Issues
 
 ### Security Vulnerabilities
-Do NOT create a public issue for security vulnerabilities. Email `vishal@example.com` instead.
+Do NOT create a public issue for security vulnerabilities.
+Email `vishal.k3gster@gmail.com` instead.
 
 ### Bug Reports
 Include:
@@ -49,7 +50,7 @@ Include:
 ```bash
 # Fork the repository on GitHub
 # Clone your fork
-git clone https://github.com/yourusername/fast_rbac.git
+git clone https://github.com/vishal-k3gster/fast_rbac.git
 cd fast_rbac
 
 # Create a feature branch
@@ -208,7 +209,7 @@ test(services): improve user service coverage to 95%
 pytest --cov=app
 
 # Check code style
-flake8 app/ tests/
+ruff app/ tests/
 
 # Format code
 black app/ tests/
@@ -234,7 +235,7 @@ mypy app/
 
 3. **Verify Code Style**
    ```bash
-   flake8 app/ tests/
+   ruff app/ tests/
    black app/ tests/
    ```
 
@@ -322,8 +323,8 @@ Brief description of changes.
 
 ## ❓ Questions?
 
-- Check existing [GitHub Issues](https://github.com/yourusername/fast_rbac/issues)
-- Email: vishal@example.com
+- Check existing [GitHub Issues](https://github.com/vishal-k3gster/fast_rbac/issues)
+- Email: vishal.k3gster@gmail.com
 - Create a new discussion for questions
 
 ## 📝 License
