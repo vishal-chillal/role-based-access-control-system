@@ -32,11 +32,11 @@ COPY scripts ./scripts
 
 ENV PYTHONPATH=/app
 
-USER app
-
-# # Ensure scripts are executable
-RUN chmod +x scripts/setup_env.sh
+# Ensure scripts are executable
 RUN chmod +x scripts/entrypoint.sh
+
+# switch user for runing the app
+USER app
 
 EXPOSE 8000
 
