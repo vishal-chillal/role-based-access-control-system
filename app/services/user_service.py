@@ -159,7 +159,11 @@ class UserService:
             status_data,
         )
 
-        if status_data not in UserStatus:
+        # status should not be set to terminated, only delete flow will set user status to terminated
+        if (
+            status_data not in UserStatus
+            or status_data == UserStatus.TERMINATED
+        ):
             return UserManagementReason.INVALID_STATUS
         user = db.query(User).filter(User.id == user_id).first()
         if not user:

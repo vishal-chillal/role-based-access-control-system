@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.constants import DoorManagementReason
 from app.models.door import Door
 from app.services.door_service import DoorService
+from app.services.role_door_service import RoleDoorMappingService
 
 
 def test_create_door(db_session: Session):
@@ -25,9 +26,6 @@ def test_create_door(db_session: Session):
         db=db_session, name=name, floor=floor, is_restricted=is_restricted
     )
 
-    assert_that(door).described_as(
-        "Created door should not be None"
-    ).is_not_none()
     assert_that(door).described_as(
         "Created door should be an instance of Door"
     ).is_instance_of(Door)
@@ -133,6 +131,47 @@ def test_delete_door(db_session: Session):
     # Verify the door has been deleted
     door_after_deletion = DoorService.get_door_by_id(
         db=db_session, door_id=created_door.id
+    )
+    assert_that(door_after_deletion).described_as(
+        "Retrieving deleted door should return DOOR_NOT_FOUND"
+    ).is_equal_to(DoorManagementReason.DOOR_NOT_FOUND)
+
+
+def test_delete_door_which_is_linked_to_role(
+    db_session: Session, role_and_door_factory
+):
+    """Test deleting a door by its ID which is linked to a role."""
+    roles, doors = role_and_door_factory(roles=1, doors=1)
+
+    role_id = roles[0].id
+    door_id = doors[0].id
+
+    # map role to dor
+    RoleDoorMappingService.assign_door_to_role(
+        db=db_session, role_id=role_id, door_id=door_id
+    )
+
+    # check door count linked to the role
+    resp = RoleDoorMappingService.list_doors_for_role(
+        db=db_session, role_id=role_id
+    )
+
+    # Delete the door
+    delete_result = DoorService.delete_door(db=db_session, door_id=door_id)
+    assert_that(delete_result).described_as(
+        "Door deletion should return True"
+    ).is_true()
+
+    # check door count linked to the role
+    resp2 = RoleDoorMappingService.list_doors_for_role(
+        db=db_session, role_id=role_id
+    )
+
+    assert_that(len(resp) - 1).is_equal_to(len(resp2))
+
+    # Verify the door has been deleted
+    door_after_deletion = DoorService.get_door_by_id(
+        db=db_session, door_id=door_id
     )
     assert_that(door_after_deletion).described_as(
         "Retrieving deleted door should return DOOR_NOT_FOUND"

@@ -58,8 +58,8 @@
 - [x] Reliable teardown & cleanup strategy
 - [x] Integration tests for User APIs
 - [x] Integration tests for Access card APIs
-- [ ] E2E tests for full access flow
-- [ ] Negative E2E scenarios
+- [x] E2E tests for full access flow
+- [x] Negative E2E scenarios
 - [x] Add pytest-cov coverage reporting
 - [ ] Parallel-safe test execution (future)
 

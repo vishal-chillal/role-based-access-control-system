@@ -13,7 +13,13 @@ from assertpy import assert_that
 from sqlalchemy.orm import Session
 
 from app.core.constants import RoleManagementReason
+from app.models.role import Role
+from app.models.user import User
+from app.services.role_door_service import RoleDoorMappingService
 from app.services.role_service import RoleService
+from app.services.user_service import UserService
+from tests.factories.role_factory import build_role_payload
+from tests.factories.user_factory import build_user_payload
 
 
 def test_create_role(db_session: Session):
@@ -21,7 +27,9 @@ def test_create_role(db_session: Session):
     role = RoleService.create_role(
         db=db_session, name="Manager", description="Manages team operations"
     )
-    assert_that(role).described_as("Role should not be None").is_not_none()
+    assert_that(role).described_as("Role should not be None").is_instance_of(
+        Role
+    )
     assert_that(role.name).described_as(
         "Role name should be Manager"
     ).is_equal_to("Manager")
@@ -236,3 +244,57 @@ def test_list_roles_with_negative_limit(db_session: Session):
     assert_that(len(roles)).described_as(
         "Roles list length should be 0"
     ).is_equal_to(0)
+
+
+def test_role_deletion_which_is_being_used_by_user(db_session: Session):
+    """Test role deletion, if its being used by a user; should fail"""
+    role_payload = build_role_payload()
+    role_resp = RoleService.create_role(
+        db=db_session,
+        name=role_payload["name"],
+        description=role_payload["description"],
+    )
+
+    assert_that(role_resp).described_as(
+        "Role resp should be instance of Role"
+    ).is_instance_of(Role)
+    assert_that(role_payload["name"]).described_as(
+        "Role name should be same as payload"
+    ).is_equal_to(role_resp.name)
+
+    # create user using the role
+    user_payload = build_user_payload(role_id=role_resp.id)
+    user_resp = UserService.create_user(
+        db=db_session,
+        name=user_payload["name"],
+        email=user_payload["email"],
+        role_id=user_payload["role_id"],
+        status=user_payload["status"],
+    )
+    assert_that(user_resp).described_as(
+        "user resp should be an instance of User"
+    ).is_instance_of(User)
+
+    # delete role
+    result = RoleService.delete_role(db=db_session, role_id=role_resp.id)
+    assert_that(RoleManagementReason.ROLE_IS_BEING_USED).described_as(
+        "Role deletion should give error as Role is being used"
+    ).is_equal_to(result)
+
+
+def test_role_deletion_which_is_linked_to_door(
+    db_session: Session, role_and_door_factory
+):
+    """Test role deletion, if its linked to a door; should fail"""
+    roles, doors = role_and_door_factory(roles=1, doors=1)
+
+    # create role door mapping
+    RoleDoorMappingService.assign_door_to_role(
+        db=db_session, role_id=roles[0].id, door_id=doors[0].id
+    )
+
+    # delete role
+    result = RoleService.delete_role(db=db_session, role_id=roles[0].id)
+    assert_that(result).described_as(
+        "Role deletion should pass even if the Role is linked to a door"
+    ).is_true()

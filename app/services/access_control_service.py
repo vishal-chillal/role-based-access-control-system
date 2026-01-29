@@ -41,12 +41,11 @@ class AccessControlService:
         card = (
             db.query(AccessCard).filter(AccessCard.card_uid == card_uid).first()
         )
-        if not card:
+        if not card or not card.is_active:
             logger.warning(
                 "Access denied: invalid or inactive card [%s]", card_uid
             )
             return False, AccessDecisionReason.INVALID_OR_INACTIVE_CARD
-
         user = db.query(User).filter(User.id == card.user_id).first()
         if not user or not user.status == UserStatus.ACTIVE:
             logger.warning(

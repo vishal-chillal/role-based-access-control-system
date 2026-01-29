@@ -115,7 +115,6 @@ def test_delete_access_card(db_session: Session, access_card_factory):
         db=db_session, access_card_id=card_resp.id
     )
 
-    print(retrieved_access_card, "pppppp")
     assert_that(AccessCardManagementReason.CARD_NOT_FOUND).described_as(
         "Get card by id should give error after card deletion"
     ).is_equal_to(retrieved_access_card)
@@ -190,12 +189,12 @@ def test_invalid_user_status(db_session: Session, user_factory):
 
     # update user status
     user = UserService.update_user_status(
-        db=db_session, user_id=users[0].id, status_data=UserStatus.TERMINATED
+        db=db_session, user_id=users[0].id, status_data=UserStatus.INACTIVE
     )
     assert_that(user).described_as(
         "Response user should not be None"
     ).is_type_of(User)
-    assert_that(UserStatus.TERMINATED).described_as(
+    assert_that(UserStatus.INACTIVE).described_as(
         "USer status should be terminated"
     ).is_equal_to(user.status)
 
@@ -228,14 +227,14 @@ def test_activate_card_with_inactive_users(
 
     # update user status
     user = UserService.update_user_status(
-        db=db_session, user_id=user_id, status_data=UserStatus.TERMINATED
+        db=db_session, user_id=user_id, status_data=UserStatus.INACTIVE
     )
 
     assert_that(user).described_as(
         "Response user should not be None"
     ).is_type_of(User)
-    assert_that(UserStatus.TERMINATED).described_as(
-        "USer status should be terminated"
+    assert_that(UserStatus.INACTIVE).described_as(
+        "USer status should be inactive"
     ).is_equal_to(user.status)
 
     # update is_active state of the card after deactivating user
@@ -245,6 +244,24 @@ def test_activate_card_with_inactive_users(
     helper_validate_function(response=result, user_id=user_id, is_active=False)
 
     # reactive the card, should fail because user is Inactive
+    result = AccessCardService.update_access_card_state(
+        db=db_session, access_card_id=cards[0].id, state_data=True
+    )
+
+    assert_that(result).described_as(
+        "Result should be Invalid status"
+    ).is_equal_to(UserManagementReason.INVALID_STATUS)
+
+    # update card status of terminated user
+    UserService.delete_user(db=db_session, user_id=user_id)
+    assert_that(user).described_as(
+        "Response user should not be None"
+    ).is_type_of(User)
+    assert_that(UserStatus.TERMINATED).described_as(
+        "USer status should be inactive"
+    ).is_equal_to(user.status)
+
+    # update is_active state of the card after deactivating user
     result = AccessCardService.update_access_card_state(
         db=db_session, access_card_id=cards[0].id, state_data=True
     )

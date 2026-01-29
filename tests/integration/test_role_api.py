@@ -5,7 +5,10 @@ Integration tests for role-related API endpoints.
 from assertpy import assert_that
 from fastapi.testclient import TestClient
 
+from app.core.constants import RoleManagementReason
 from app.main import app
+from tests.factories.role_factory import build_role_payload
+from tests.factories.user_factory import build_user_payload
 
 client = TestClient(app)
 
@@ -93,3 +96,50 @@ def test_delete_nonexistent_role():
     assert_that(response.json()["detail"]["reason"]).described_as(
         "Reason should indicate role not found"
     ).is_equal_to("ROLE_NOT_FOUND")
+
+
+def test_role_creation_with_same_name():
+    """Test role creation with already exted role name"""
+    role_payload = build_role_payload()
+    create_response = client.post("/api/v1/roles/", json=role_payload)
+    assert_that(201).described_as(
+        "Role creation should give 201 status code"
+    ).is_equal_to(create_response.status_code)
+
+    # create role with same name
+    create_response = client.post("/api/v1/roles/", json=role_payload)
+    assert_that(409).described_as(
+        "Role creation should give 201 status code"
+    ).is_equal_to(create_response.status_code)
+
+    assert_that(RoleManagementReason.ROLE_ALREADY_EXISTS).described_as(
+        "Role with same name already exists"
+    ).is_equal_to(create_response.json()["detail"]["reason"])
+
+
+def test_role_deletion_if_being_used():
+    """Test role deletion if role is being used by user"""
+    role_payload = build_role_payload()
+    create_response = client.post("/api/v1/roles/", json=role_payload)
+    assert_that(201).described_as(
+        "Role creation should give 201 status code"
+    ).is_equal_to(create_response.status_code)
+
+    role_details = create_response.json()
+    # create user using the role
+    user_payload = build_user_payload(role_id=role_details["id"])
+    user_resp = client.post("/api/v1/users", json=user_payload)
+
+    assert_that(201).described_as(
+        "User creation should give 201 status code"
+    ).is_equal_to(user_resp.status_code)
+
+    # delete role
+    response = client.delete(f"/api/v1/roles/{role_details["id"]}")
+    assert_that(400).described_as(
+        "Role creation should give 201 status code"
+    ).is_equal_to(response.status_code)
+
+    assert_that(RoleManagementReason.ROLE_IS_BEING_USED).described_as(
+        "Role is being used in user"
+    ).is_equal_to(response.json()["detail"]["reason"])

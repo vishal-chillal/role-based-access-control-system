@@ -84,17 +84,17 @@ def delete_role(role_id: int, db: Session = Depends(get_db_session)) -> None:
     """
     Endpoint to delete a role by its ID.
 
-    Args:
+    Args:r
         role_id (int): ID of the role to delete.
         db (Session): Database session dependency.
 
     Raises:
         HTTPException: If the role is not found.
     """
-    door = RoleService.delete_role(db=db, role_id=role_id)
-    if isinstance(door, str):
-        status_code = ROLE_REASON_TO_HTTP_STATUS[door]
-        raise HTTPException(status_code=status_code, detail={"reason": door})
+    role = RoleService.delete_role(db=db, role_id=role_id)
+    if isinstance(role, str):
+        status_code = ROLE_REASON_TO_HTTP_STATUS[role]
+        raise HTTPException(status_code=status_code, detail={"reason": role})
     return None
 
 
