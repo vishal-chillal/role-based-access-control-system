@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.core.constants import RoleManagementReason
 from app.core.logging import get_logger
 from app.models.role import Role
+from app.models.role_door_access import RoleDoorAccess
+from app.models.user import User
 
 logger = get_logger(__name__)
 
@@ -87,6 +89,24 @@ class RoleService:
         logger.info("Role deletion initiated: id=%d", role_id)
         role = db.query(Role).filter(Role.id == role_id).first()
         if role:
+            # check if role is currently being used by any user
+            users = db.query(User).filter(User.role_id == role_id).all()
+            if users:
+                logger.warning(
+                    "Role deletion failed: role with id [%d],", role_id
+                )
+                logger.warning(
+                    "Role is being used by [%d] users, can not delete the role",
+                    len(users),
+                )
+                return RoleManagementReason.ROLE_IS_BEING_USED
+
+            # if role is linked to a door, delete that entry
+            db.query(RoleDoorAccess).filter(
+                RoleDoorAccess.role_id == role_id
+            ).delete(synchronize_session=False)
+            db.commit()
+
             db.delete(role)
             db.commit()
             logger.info(

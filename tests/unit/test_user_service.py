@@ -254,7 +254,10 @@ def test_create_duplicate_user(db_session: Session, role_and_door_factory):
     ).is_equal_to(UserManagementReason.USER_ALREADY_EXISTS)
 
 
-def test_invalid_status(db_session: Session, role_and_door_factory):
+@pytest.mark.parametrize("status_data", ["TERMINATED", "INVALID STATUS"])
+def test_invalid_status(
+    db_session: Session, role_and_door_factory, status_data
+):
     """Test invalid status update"""
     # Create user
     user_create_resp, user_data = helper_factory_function(
@@ -264,7 +267,7 @@ def test_invalid_status(db_session: Session, role_and_door_factory):
     helper_validate_function(response=user_create_resp, user_data=user_data)
 
     result = UserService.update_user_status(
-        db=db_session, user_id=user_create_resp.id, status_data="INVALID STATUS"
+        db=db_session, user_id=user_create_resp.id, status_data=status_data
     )
     assert_that(result).described_as(
         "Error msg is expected to be Invalid Status"

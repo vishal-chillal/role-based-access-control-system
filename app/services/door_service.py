@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.constants import DoorManagementReason
 from app.core.logging import get_logger
 from app.models.door import Door
+from app.models.role_door_access import RoleDoorAccess
 
 logger = get_logger(__name__)
 
@@ -93,6 +94,12 @@ class DoorService:
                 "Door deletion failed: door with id [%d] not found", door_id
             )
             return DoorManagementReason.DOOR_NOT_FOUND
+        else:
+            # check if door is linked to role, delete the linking
+            db.query(RoleDoorAccess).filter(
+                RoleDoorAccess.door_id == door_id
+            ).delete(synchronize_session=False)
+            db.commit()
         db.delete(door)
         db.commit()
         logger.info("Door deleted successfully: id=%d", door_id)

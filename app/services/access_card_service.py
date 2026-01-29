@@ -190,11 +190,9 @@ class AccessCardService:
             # Get user details and check if user status is active
             user = db.query(User).filter(User.id == access_card.user_id).first()
 
-            if not user:
-                return UserManagementReason.USER_NOT_FOUND
-
             # Card activation is not allowed for terminated or inactive users
-            if user.status in (UserStatus.TERMINATED, UserStatus.INACTIVE):
+            invalid_user_status = (UserStatus.TERMINATED, UserStatus.INACTIVE)
+            if user and user.status in invalid_user_status:
                 return UserManagementReason.INVALID_STATUS
 
         access_card.is_active = state_data

@@ -49,12 +49,12 @@ def assign_door_to_role(
 
 @router.delete(
     "/{role_id}/doors/{door_id}",
-    status_code=status.HTTP_200_OK,
+    status_code=status.HTTP_204_NO_CONTENT,
     responses={status.HTTP_404_NOT_FOUND: {"description": "Mapping not found"}},
 )
 def revoke_door_from_role(
     role_id: int, door_id: int, db: Session = Depends(get_db_session)
-) -> str:
+) -> None:
     """
     Endpoint to remove a door from a role.
 
@@ -72,7 +72,7 @@ def revoke_door_from_role(
         status_code = ROLE_DOOR_MAPPING_REASON_TO_HTTP_STATUS[result]
         raise HTTPException(status_code=status_code, detail={"reason": result})
 
-    return result
+    return None
 
 
 @router.get(

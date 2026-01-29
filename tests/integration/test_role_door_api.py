@@ -68,8 +68,8 @@ def test_assigning_list_revoke_role_door_api(role_and_door_factory):
 
     # Revoke first door from role
     response = client.delete(f"/api/v1/roles/{role_id}/doors/{door_id}")
-    assert_that(200).described_as(
-        "Revoke door from role API should return 200"
+    assert_that(204).described_as(
+        "Revoke door from role API should return 204"
     ).is_equal_to(response.status_code)
 
     # Verify revocation by listing again

@@ -19,6 +19,7 @@ class RoleManagementReason:
 
     ROLE_ALREADY_EXISTS = "ROLE_ALREADY_EXISTS"
     ROLE_NOT_FOUND = "ROLE_NOT_FOUND"
+    ROLE_IS_BEING_USED = "ROLE IS BEING USED"
 
 
 class DoorManagementReason:

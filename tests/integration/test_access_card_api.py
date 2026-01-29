@@ -161,3 +161,16 @@ def test_access_card_negative_cases(
     assert_that(response.json()["detail"]["reason"]).is_equal_to(
         UserManagementReason.INVALID_STATUS
     )
+
+
+def test_delete_non_existant_access_card():
+    """
+    Test delete operation of non-existant access card
+    """
+    invalid_access_card = 999999  # assuming invalid access card
+    # Delete access card
+    response = client.delete(f"/api/v1/access-cards/{invalid_access_card}")
+    assert_that(response.status_code).is_equal_to(404)
+    assert_that(AccessCardManagementReason.CARD_NOT_FOUND).described_as(
+        "Access card id should not be found"
+    ).is_equal_to(response.json()["detail"]["reason"])
