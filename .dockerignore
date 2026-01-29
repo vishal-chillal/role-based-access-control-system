@@ -1,0 +1,17 @@
+# .dockerignore
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+htmlcov/
+.pytest_cache/
+.coverage
+coverage.xml
+.git
+.gitignore
+docs/
+tests/
