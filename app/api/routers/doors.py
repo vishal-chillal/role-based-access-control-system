@@ -17,7 +17,7 @@ router = APIRouter(
 
 
 @router.post(
-    "/",
+    "",
     response_model=DoorResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
@@ -97,7 +97,7 @@ def delete_door(door_id: int, db: Session = Depends(get_db_session)) -> None:
     return None
 
 
-@router.get("/", response_model=list[DoorResponse])
+@router.get("", response_model=list[DoorResponse])
 def list_doors(
     db: Session = Depends(get_db_session),
     limit: int = Query(10, ge=0, le=100),

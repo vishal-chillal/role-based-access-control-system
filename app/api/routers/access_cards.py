@@ -21,7 +21,7 @@ router = APIRouter(
 
 
 @router.post(
-    "/",
+    "",
     response_model=AccessCardResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
@@ -120,7 +120,7 @@ def delete_access_card(
     return None
 
 
-@router.get("/", response_model=list[AccessCardResponse])
+@router.get("", response_model=list[AccessCardResponse])
 def list_access_cards(
     limit: int = Query(10, ge=0),
     offset: int = Query(0, ge=0),

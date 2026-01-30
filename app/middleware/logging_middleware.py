@@ -1,5 +1,4 @@
 import json
-import logging
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -10,8 +9,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
 from app.core.config import settings
+from app.core.logging import get_logger
 
-logger = logging.getLogger("app.access")
+logger = get_logger("app.middleware.access")
 
 
 class LoggingMiddleware(BaseHTTPMiddleware):

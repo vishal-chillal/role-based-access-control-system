@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     app_name: str = "Office Access Control"
     environment: str = "dev"
     database_url: str | None = None
-    enable_request_body_logging: bool = False
+    enable_request_body_logging: bool = True
 
 
 settings = Settings()

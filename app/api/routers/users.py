@@ -17,7 +17,7 @@ router = APIRouter(
 
 
 @router.post(
-    "/",
+    "",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
@@ -80,7 +80,7 @@ def get_user(
     return UserResponse.model_validate(user)
 
 
-@router.get("/", response_model=list[UserResponse])
+@router.get("", response_model=list[UserResponse])
 def list_users(
     limit: int = Query(
         10,
