@@ -65,9 +65,9 @@
 
 ## Phase 6 – Containerization & Deployment [ ]
 
-- [ ] Create Dockerfile
-- [ ] Create docker-compose (API + DB)
-- [ ] Test local deployment
+- [x] Create Dockerfile
+- [x] Create docker-compose (API + DB)
+- [x] Test local deployment
 - [ ] Deploy to free cloud (Render / Railway / Fly.io)
 
 ## Phase 7 – CI/CD [ ]
@@ -75,7 +75,7 @@
 - [x] Setup GitLab CI pipeline
 - [x] Run tests in pipeline
 - [x] Generate coverage report in CI
-- [ ] Build Docker image in CI
+- [x] Build Docker image in CI
 - [ ] (Optional) Auto-deploy on main branch
 
 ## Phase 8 – Version Upgrades (Later) [ ]

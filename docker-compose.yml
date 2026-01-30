@@ -1,15 +1,15 @@
 version: "3.9"
 
 services:
-  postgres:
+  db:
     image: postgres:16
-    container_name: rbac_postgres_ci
+    container_name: rbac_db
     restart: unless-stopped
 
     environment:
       POSTGRES_USER: rbac_user
       POSTGRES_PASSWORD: rbac_password
-      POSTGRES_DB: postgres   # IMPORTANT: admin DB
+      POSTGRES_DB: rbac_prod   # IMPORTANT: admin DB
       TZ: Asia/Kolkata
 
     ports:
@@ -19,10 +19,26 @@ services:
       - postgres_ci_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rbac_user -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U rbac_user -d rbac_prod"]
       interval: 5s
       timeout: 5s
       retries: 5
+
+  api:
+    build: .
+    container_name: rbac_api
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://rbac_user:rbac_password@db:5432/rbac_prod
+    depends_on:
+      db:
+        condition: service_healthy # Only starts API after DB is ready
+
+    # Optional: mount code for live-reload during local dev
+    volumes:
+      - .:/app
 
 volumes:
   postgres_ci_data:
