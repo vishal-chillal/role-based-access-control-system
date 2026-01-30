@@ -13,6 +13,9 @@ from app.api.routers.doors import router as doors_router
 from app.api.routers.role_doors import router as role_doors_router
 from app.api.routers.roles import router as roles_router
 from app.api.routers.users import router as users_router
+from app.middleware.logging_middleware import (
+    LoggingMiddleware as logging_middleware,
+)
 
 app = FastAPI(
     title="Office Access Control API",
@@ -26,6 +29,8 @@ app = FastAPI(
         "url": "https://github.com/vishal-k3gster/fast_rbac",
     },
 )
+# add middleware layer
+app.add_middleware(logging_middleware)
 
 # Include API routers
 app.include_router(access_router, prefix="/api/v1")
