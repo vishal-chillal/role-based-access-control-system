@@ -1,8 +1,9 @@
 import json
 import logging
 import time
-import uuid  # Added for Request ID
-from collections.abc import Callable
+import uuid
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -14,7 +15,11 @@ logger = logging.getLogger("app.access")
 
 
 class LoggingMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+    async def dispatch(
+        self,
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
         # Skip noisy endpoints
         if request.url.path in ["/health", "/", "/favicon.ico"]:
             return await call_next(request)
@@ -23,7 +28,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         start_time = time.time()
         request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
 
-        request_body = None
+        request_body: str | None = None
         # 🔐 Only log body when explicitly enabled AND it's a mutation request
         if settings.enable_request_body_logging and request.method in [
             "POST",
@@ -36,7 +41,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                     request_body = body_bytes.decode("utf-8")
 
                     # Re-inject body for downstream handlers (Pydantic models)
-                    async def receive():
+                    async def receive() -> dict[str, Any]:
                         return {"type": "http.request", "body": body_bytes}
 
                     request._receive = receive
@@ -44,13 +49,13 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                 request_body = "<failed_to_read_body>"
 
         # 2. Process Request
-        response = await call_next(request)
+        response: Response = await call_next(request)
 
         # 3. Calculate metrics
         process_time = (time.time() - start_time) * 1000
 
-        log_dict = {
-            "request_id": request_id,  # Link everything together
+        log_dict: dict[str, Any] = {
+            "request_id": request_id,
             "method": request.method,
             "path": request.url.path,
             "status_code": response.status_code,
@@ -71,7 +76,8 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         return response
 
 
-def _safe_json(value: str | None):
+# Fixed: Added return type annotation Any | None
+def _safe_json(value: str | None) -> Any | None:
     if not value or not value.strip():
         return None
     try:
