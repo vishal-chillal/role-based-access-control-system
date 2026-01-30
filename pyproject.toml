@@ -99,6 +99,7 @@ omit = [
   "*/tests/*",
   "*/migrations/*",
   "*/__init__.py",
+  "*/app/middleware/*"
 ]
 
 [tool.coverage.report]

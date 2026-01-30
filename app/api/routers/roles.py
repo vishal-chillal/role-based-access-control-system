@@ -17,7 +17,7 @@ router = APIRouter(
 
 
 @router.post(
-    "/",
+    "",
     response_model=RoleResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
@@ -98,7 +98,7 @@ def delete_role(role_id: int, db: Session = Depends(get_db_session)) -> None:
     return None
 
 
-@router.get("/", response_model=list[RoleResponse])
+@router.get("", response_model=list[RoleResponse])
 def list_roles(
     limit: int = Query(10, ge=0),
     offset: int = Query(0, ge=0),

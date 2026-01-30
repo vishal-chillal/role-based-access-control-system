@@ -173,27 +173,27 @@ fast_rbac/
 ## 📊 API Endpoints
 
 ### Roles
-- `POST /api/v1/roles/` - Create role
-- `GET /api/v1/roles/` - List roles
+- `POST /api/v1/roles` - Create role
+- `GET /api/v1/roles` - List roles
 - `GET /api/v1/roles/{role_id}` - Get role details
 - `DELETE /api/v1/roles/{role_id}` - Delete role
 
 ### Users
-- `POST /api/v1/users/` - Create user
-- `GET /api/v1/users/` - List users
+- `POST /api/v1/users` - Create user
+- `GET /api/v1/users` - List users
 - `GET /api/v1/users/{user_id}` - Get user details
 - `PATCH /api/v1/users/{user_id}/status` - Update user status
 - `DELETE /api/v1/users/{user_id}` - Terminate user
 
 ### Doors
-- `POST /api/v1/doors/` - Create door
-- `GET /api/v1/doors/` - List doors
+- `POST /api/v1/doors` - Create door
+- `GET /api/v1/doors` - List doors
 - `GET /api/v1/doors/{door_id}` - Get door details
 - `DELETE /api/v1/doors/{door_id}` - Delete door
 
 ### Access Cards
-- `POST /api/v1/access-cards/` - Create access card
-- `GET /api/v1/access-cards/` - List cards
+- `POST /api/v1/access-cards` - Create access card
+- `GET /api/v1/access-cards` - List cards
 - `GET /api/v1/access-cards/{card_id}` - Get card details
 - `PATCH /api/v1/access-cards/{card_id}/state` - Update card state
 - `DELETE /api/v1/access-cards/{card_id}` - Delete card
